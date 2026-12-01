@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<div th:replace="~{fragments/layout :: layout(${pageTitle}, ~{::content})}">
+    <th:block th:fragment="content">
+        <div class="mb-3">
+            <a th:href="@{/admin/students}" class="btn btn-sm btn-light"><i class="bi bi-arrow-left me-1"></i>Back to Students</a>
+        </div>
+        <div class="cf-card">
+            <div class="cf-card-body">
+                <form th:action="@{/admin/students/save}" th:object="${studentForm}" method="post" enctype="multipart/form-data">
+                    <input type="hidden" th:field="*{id}">
+                    <div class="alert alert-info py-2 small mb-3" th:if="${studentForm.id == null}">
+                        <i class="bi bi-magic me-1"></i>
+                        <strong>Auto ID & First-Time Password:</strong> Leave <em>Login ID, Registration No, Roll No,</em> or <em>Password</em> blank to auto-generate the Student ID from registration and let the student create their own password during their first login.
+                    </div>
+                    <h6 class="fw-bold text-primary mb-3">Account & Identity</h6>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Full Name *</label>
+                            <input type="text" th:field="*{fullName}" class="form-control" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Login ID / Username <span class="text-muted fw-normal" th:if="${studentForm.id == null}">(Auto if blank)</span></label>
+                            <input type="text" th:field="*{username}" class="form-control" th:readonly="${studentForm.id != null}" placeholder="Auto-set to Registration ID">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Email *</label>
+                            <input type="email" th:field="*{email}" class="form-control" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold" th:text="${studentForm.id == null ? 'Initial Password (Optional - user sets on 1st login)' : 'New Password (leave blank to keep)'}">Password</label>
+                            <input type="password" th:field="*{password}" class="form-control" placeholder="Leave blank for student self-setup">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Registration Number <span class="text-muted fw-normal" th:if="${studentForm.id == null}">(Auto if blank)</span></label>
+                            <input type="text" th:field="*{registrationNumber}" class="form-control" placeholder="e.g. REG-2026-004 (auto)">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Roll Number <span class="text-muted fw-normal" th:if="${studentForm.id == null}">(Auto if blank)</span></label>
+                            <input type="text" th:field="*{rollNumber}" class="form-control" placeholder="e.g. 26CSE004 (auto)">
+                        </div>
+                    </div>
+
+                    <h6 class="fw-bold text-primary mb-3">Academic Placement</h6>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold">Department *</label>
+                            <select th:field="*{departmentId}" id="sDept" class="form-select" required onchange="onStudentFormScope('DEPARTMENT')">
+                                <option value="">-- Select Department --</option>
+                                <option th:each="d : ${departments}" th:value="${d.id}" th:text="${d.name}"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold">Course *</label>
+                            <select th:field="*{courseId}" id="sCourse" class="form-select" required onchange="onStudentFormScope('COURSE')">
+                                <option value="" th:text="${studentForm.departmentId != null ? '-- Select Course --' : '-- Select Department First --'}">-- Select Course --</option>
+                                <option th:each="c : ${courses}" th:value="${c.id}" th:text="${c.code + ' - ' + c.name}"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small fw-semibold">Semester *</label>
+                            <select th:field="*{semesterId}" id="sSem" class="form-select" required onchange="onStudentFormScope('SEMESTER')">
+                                <option value="" th:text="${studentForm.courseId != null ? '-- Select Semester --' : '-- Select Course First --'}">-- Select Semester --</option>
+                                <option th:each="s : ${semesters}" th:value="${s.id}" th:text="${s.name}"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small fw-semibold">Section *</label>
+                            <select th:field="*{sectionId}" id="sSec" class="form-select" required>
+                                <option value="" th:text="${studentForm.semesterId != null ? '-- Select Section --' : '-- Select Semester First --'}">-- Select Section --</option>
+                                <option th:each="sec : ${sections}" th:value="${sec.id}" th:text="${'Sec ' + sec.name}"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small fw-semibold">Academic Year *</label>
+                            <input type="text" th:field="*{academicYear}" class="form-control" required>
+                        </div>
+                    </div>
+
+                    <h6 class="fw-bold text-primary mb-3">Personal & Contact Details</h6>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-3"><label class="form-label small fw-semibold">Phone (10-digit Indian)</label><input type="tel" th:field="*{phone}" class="form-control" maxlength="10" minlength="10" pattern="[6-9][0-9]{9}" inputmode="numeric" data-indian-phone="true" placeholder="e.g. 9876543210" title="Valid 10-digit Indian mobile starting with 6-9"></div>
+                        <div class="col-md-3"><label class="form-label small fw-semibold">Gender</label><select th:field="*{gender}" class="form-select"><option value="">--</option><option value="Male">Male</option><option value="Female">Female</option><option value="Other">Other</option></select></div>
+                        <div class="col-md-3"><label class="form-label small fw-semibold">Date of Birth</label><input type="date" th:field="*{dateOfBirth}" class="form-control"></div>
+                        <div class="col-md-3"><label class="form-label small fw-semibold">Profile Picture</label><input type="file" name="profilePicture" class="form-control" accept="image/*"></div>
+                        <div class="col-md-6"><label class="form-label small fw-semibold">Address</label><input type="text" th:field="*{address}" class="form-control"></div>
+                        <div class="col-md-3"><label class="form-label small fw-semibold">City</label><input type="text" th:field="*{city}" class="form-control"></div>
+                        <div class="col-md-3"><label class="form-label small fw-semibold">State</label><input type="text" th:field="*{state}" class="form-control"></div>
+                        <div class="col-md-4"><label class="form-label small fw-semibold">Guardian Name</label><input type="text" th:field="*{guardianName}" class="form-control"></div>
+                        <div class="col-md-4"><label class="form-label small fw-semibold">Guardian Phone (10-digit Indian)</label><input type="tel" th:field="*{guardianPhone}" class="form-control" maxlength="10" minlength="10" pattern="[6-9][0-9]{9}" inputmode="numeric" data-indian-phone="true" placeholder="e.g. 9876543210" title="Valid 10-digit Indian mobile starting with 6-9"></div>
+                        <div class="col-md-4"><label class="form-label small fw-semibold">Admission Date</label><input type="date" th:field="*{admissionDate}" class="form-control"></div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary px-4"><i class="bi bi-check2-circle me-1"></i> Save Student</button>
+                </form>
+            </div>
+        </div>
+        <script>
+            function onStudentFormScope(level) {
+                onAcademicScopeChange(level, {
+                    deptId: 'sDept',
+                    courseId: 'sCourse',
+                    semId: 'sSem',
+                    secId: 'sSec',
+                    defaultLabel: '-- Select --',
+                    requireParent: true,
+                    autoSelectSingleSection: true,
+                    courseLabel: c => `${c.code} - ${c.name}`
+                });
+            }
+        </script>
+    </th:block>
+</div>
+</body>
+</html>

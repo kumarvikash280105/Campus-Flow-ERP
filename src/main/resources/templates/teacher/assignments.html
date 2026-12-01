@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My Assignments')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: layout('Assignment Management', ~{::content})}">
+    <th:block th:fragment="content">
+        <div class="cf-page-banner d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3">
+            <div class="d-flex align-items-center gap-3">
+                <div class="cf-page-banner-icon"><i class="bi bi-clipboard-check-fill"></i></div>
+                <div>
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                        <h2 class="h4 fw-bold mb-0">Assignment Management</h2>
+                        <span class="cf-hero-pill" th:text="${#lists.size(assignmentsList) + ' Published Assignments'}">0 Assignments</span>
+                    </div>
+                    <p class="mb-0 small opacity-75">Create coursework tasks for your classes and grade student submissions.</p>
+                </div>
+            </div>
+            <div>
+                <button type="button" class="btn cf-btn-glass px-3 py-2" data-bs-toggle="modal" data-bs-target="#teacherAssignmentModal">
+                    <i class="bi bi-plus-circle me-1"></i> Create Assignment
+                </button>
+            </div>
+        </div>
+
+        <div class="cf-card">
+            <div class="cf-card-header">
+                <h2 class="h6 mb-0 fw-bold"><i class="bi bi-journal-text me-2 text-primary"></i>My Published Assignments</h2>
+                <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#teacherAssignmentModal">
+                    <i class="bi bi-plus-lg me-1"></i>New Assignment
+                </button>
+            </div>
+            <div class="table-responsive">
+                <table class="table cf-table mb-0">
+                    <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Subject / Section</th>
+                        <th>Max Marks</th>
+                        <th>Due Date</th>
+                        <th>Status</th>
+                        <th class="text-end">Submissions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(assignmentsList)}">
+                        <td colspan="6" class="cf-empty-state"><i class="bi bi-clipboard-x"></i>No assignments created yet.</td>
+                    </tr>
+                    <tr th:each="a : ${assignmentsList}">
+                        <td>
+                            <div class="fw-semibold" th:text="${a.title}"></div>
+                            <small class="text-muted" th:if="${a.attachmentName != null}" th:text="${a.attachmentName}"></small>
+                        </td>
+                        <td>
+                            <span class="fw-bold text-primary" th:text="${a.subject.code}"></span>
+                            <div class="small text-muted" th:text="${a.course.code + ' ' + a.semester.name + ' (Sec ' + a.section.name + ')'}"></div>
+                        </td>
+                        <td><span class="badge cf-badge-soft-info" th:text="${a.maxMarks + ' Marks'}"></span></td>
+                        <td class="small" th:text="${#temporals.format(a.dueDate, 'dd MMM yyyy HH:mm')}"></td>
+                        <td><span class="badge cf-badge-soft-primary" th:text="${a.status}"></span></td>
+                        <td class="text-end">
+                            <a th:href="@{/teacher/assignments/{id}/submissions(id=${a.id})}" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-inbox me-1"></i>Review Submissions
+                            </a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Create Assignment Modal Popup -->
+        <div class="modal fade cf-modal-modern" id="teacherAssignmentModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <div>
+                            <h5 class="modal-title fw-bold mb-0"><i class="bi bi-clipboard-plus me-2"></i>Create Assignment</h5>
+                            <small class="opacity-75">Publish a new task with deadline and optional reference attachment</small>
+                        </div>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <form th:action="@{/teacher/assignments/create}" method="post" enctype="multipart/form-data">
+                        <div class="modal-body">
+                            <div class="row g-3">
+                                <div class="col-12">
+                                    <label class="form-label small fw-semibold">Class &amp; Subject *</label>
+                                    <select name="mappingId" class="form-select" required>
+                                        <option value="">-- Choose Assigned Class --</option>
+                                        <option th:each="m : ${mappings}" th:value="${m.id}"
+                                                th:text="${m.subject.code + ' - ' + m.section.semester.course.code + ' ' + m.section.semester.name + ' Sec ' + m.section.name}"></option>
+                                    </select>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label small fw-semibold">Assignment Title *</label>
+                                    <input type="text" name="title" class="form-control" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-semibold">Max Marks *</label>
+                                    <input type="number" name="maxMarks" class="form-control" value="25" min="1" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-semibold">Due Date &amp; Time *</label>
+                                    <input type="datetime-local" name="dueDate" class="form-control" required>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label small fw-semibold">Instructions / Description</label>
+                                    <textarea name="description" class="form-control" rows="3"></textarea>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label small fw-semibold">Optional Attachment</label>
+                                    <input type="file" name="attachment" class="form-control">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                            <button type="submit" class="btn btn-primary px-4"><i class="bi bi-check2-circle me-1"></i>Publish Assignment</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </th:block>
+</div>
+</body>
+</html>

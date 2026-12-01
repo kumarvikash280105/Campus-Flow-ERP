@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Activity Logs')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: layout('System Activity Audit Logs', ~{::content})}">
+    <th:block th:fragment="content">
+        <div class="cf-card mb-3 p-3">
+            <form th:action="@{/admin/activity-logs}" method="get" class="row g-2 align-items-end">
+                <div class="col-md-4"><input type="text" name="keyword" th:value="${keyword}" class="form-control form-control-sm" placeholder="Search action, user, record..."></div>
+                <div class="col-md-3"><input type="text" name="module" th:value="${selectedModule}" class="form-control form-control-sm" placeholder="Module (e.g. Student, Marks)"></div>
+                <div class="col-md-3">
+                    <select name="operationType" class="form-select form-select-sm">
+                        <option value="">All Operations</option>
+                        <option th:each="op : ${operationTypes}" th:value="${op}" th:text="${op}" th:selected="${selectedOp == op}"></option>
+                    </select>
+                </div>
+                <div class="col-md-2 d-flex gap-2">
+                    <button type="submit" class="btn btn-sm btn-primary flex-fill">Filter</button>
+                    <a th:href="@{/admin/activity-logs}" class="btn btn-sm btn-light">Clear</a>
+                </div>
+            </form>
+        </div>
+
+        <div class="cf-card">
+            <div class="table-responsive">
+                <table class="table cf-table mb-0">
+                    <thead><tr><th>Timestamp</th><th>User</th><th>Module</th><th>Operation</th><th>Action</th><th>Record</th><th>Details</th></tr></thead>
+                    <tbody>
+                    <tr th:if="${logsPage.empty}"><td colspan="7" class="cf-empty-state"><i class="bi bi-activity"></i>No activity logs found.</td></tr>
+                    <tr th:each="log : ${logsPage.content}">
+                        <td class="small text-muted text-nowrap" th:text="${#temporals.format(log.createdAt, 'dd MMM yyyy HH:mm')}"></td>
+                        <td><div class="fw-semibold" th:text="${log.username}"></div><small class="text-muted" th:text="${log.userRole}"></small></td>
+                        <td th:text="${log.module}"></td>
+                        <td><span class="badge cf-badge-soft-primary" th:text="${log.operationType}"></span></td>
+                        <td th:text="${log.action}"></td>
+                        <td class="small fw-semibold" th:text="${log.relevantRecord != null ? log.relevantRecord : '-'}"></td>
+                        <td class="small text-muted" th:text="${log.details != null ? log.details : '-'}"></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="cf-card-header border-top border-bottom-0" th:if="${logsPage.totalPages > 1}">
+                <small class="text-muted">Page <span th:text="${logsPage.number + 1}"></span> of <span th:text="${logsPage.totalPages}"></span></small>
+                <div class="btn-group btn-group-sm">
+                    <a th:if="${logsPage.hasPrevious()}" th:href="@{/admin/activity-logs(page=${logsPage.number - 1}, module=${selectedModule}, operationType=${selectedOp}, keyword=${keyword})}" class="btn btn-outline-secondary">Prev</a>
+                    <a th:if="${logsPage.hasNext()}" th:href="@{/admin/activity-logs(page=${logsPage.number + 1}, module=${selectedModule}, operationType=${selectedOp}, keyword=${keyword})}" class="btn btn-outline-secondary">Next</a>
+                </div>
+            </div>
+        </div>
+    </th:block>
+</div>
+</body>
+</html>

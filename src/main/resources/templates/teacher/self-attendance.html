@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My Attendance Slot')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: layout('My Faculty Attendance Slot', ~{::content})}">
+    <th:block th:fragment="content">
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-md-3">
+                <div class="cf-kpi-card">
+                    <div class="cf-kpi-label">Attendance Rate</div>
+                    <div class="cf-kpi-value mt-1"><span th:text="${summary['percentage']}">0</span>%</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="cf-kpi-card">
+                    <div class="cf-kpi-label">Present Days</div>
+                    <div class="cf-kpi-value text-success mt-1" th:text="${summary['present']}">0</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="cf-kpi-card">
+                    <div class="cf-kpi-label">Half Day / Leave</div>
+                    <div class="cf-kpi-value text-warning mt-1" th:text="${summary['halfDay'] + summary['leave']}">0</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="cf-kpi-card">
+                    <div class="cf-kpi-label">Absent Days</div>
+                    <div class="cf-kpi-value text-danger mt-1" th:text="${summary['absent']}">0</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-5">
+                <div class="cf-card">
+                    <div class="cf-card-header">
+                        <h2 class="h6 mb-0 fw-bold"><i class="bi bi-person-check-fill text-primary me-2"></i>Mark Own Attendance</h2>
+                        <span th:if="${todayRecord != null}" class="badge cf-badge-soft-success"
+                              th:text="${todayRecord.status.label}">Marked</span>
+                    </div>
+                    <div class="cf-card-body">
+                        <div th:if="${todayRecord != null}" class="alert alert-info py-2 small mb-3">
+                            <strong>Current status for <span th:text="${selectedDate}"></span>:</strong>
+                            <span th:text="${todayRecord.status.label}">Present</span>
+                            <span th:if="${todayRecord.checkInTime != null}" th:text="' at ' + ${todayRecord.checkInTime}"></span>
+                            (<span th:text="${todayRecord.markedBySource == 'ADMIN' ? 'Marked by College Admin' : 'Self-Marked'}">SELF</span>)
+                        </div>
+
+                        <form th:action="@{/teacher/self-attendance}" method="post">
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Attendance Date *</label>
+                                <input type="date" name="attendanceDate" th:value="${selectedDate}"
+                                       th:max="${#temporals.format(#temporals.createNow(), 'yyyy-MM-dd')}"
+                                       class="form-control" required
+                                       onchange="window.location.href='/teacher/self-attendance?date=' + this.value">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Status *</label>
+                                <select name="status" class="form-select" required>
+                                    <option th:each="st : ${statuses}"
+                                            th:value="${st}"
+                                            th:text="${st.label}"
+                                            th:selected="${todayRecord != null ? todayRecord.status == st : st.name() == 'PRESENT'}"></option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Remarks (Optional)</label>
+                                <input type="text" name="remarks"
+                                       th:value="${todayRecord != null ? todayRecord.remarks : ''}"
+                                       class="form-control" placeholder="e.g. Morning lecture duty, half day leave...">
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="bi bi-check2-circle me-1"></i> Submit My Attendance
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-7">
+                <div class="cf-card">
+                    <div class="cf-card-header"><h2 class="h6 mb-0 fw-bold">My Attendance History</h2></div>
+                    <div class="table-responsive">
+                        <table class="table cf-table mb-0">
+                            <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Check-In</th>
+                                <th>Status</th>
+                                <th>Marked By</th>
+                                <th>Remarks</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:if="${#lists.isEmpty(history)}">
+                                <td colspan="5" class="cf-empty-state"><i class="bi bi-calendar-check"></i>No attendance marked yet.</td>
+                            </tr>
+                            <tr th:each="r : ${history}">
+                                <td class="fw-semibold" th:text="${r.attendanceDate}"></td>
+                                <td class="small text-muted" th:text="${r.checkInTime != null ? r.checkInTime : '-'}"></td>
+                                <td>
+                                    <span class="badge"
+                                          th:classappend="${r.status.name() == 'PRESENT'} ? 'cf-badge-soft-success' : (${r.status.name() == 'ABSENT'} ? 'cf-badge-soft-danger' : 'cf-badge-soft-warning')"
+                                          th:text="${r.status.label}"></span>
+                                </td>
+                                <td>
+                                    <span class="badge"
+                                          th:classappend="${r.markedBySource == 'ADMIN'} ? 'cf-badge-soft-primary' : 'cf-badge-soft-info'"
+                                          th:text="${r.markedBySource == 'ADMIN' ? 'College Admin' : 'Self (Teacher)'}"></span>
+                                </td>
+                                <td class="small text-muted" th:text="${r.remarks != null ? r.remarks : '-'}"></td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </th:block>
+</div>
+</body>
+</html>

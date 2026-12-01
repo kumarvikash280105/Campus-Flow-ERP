@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Subject Date-Wise Attendance')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: layout('Subject Date-Wise Attendance', ~{::content})}">
+    <th:block th:fragment="content">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0 small">
+                    <li class="breadcrumb-item"><a th:href="@{/admin/attendance}">Student Attendance</a></li>
+                    <li class="breadcrumb-item"><a th:href="@{/admin/attendance/student/{id}(id=${student.id})}" th:text="${student.user.fullName}">Student</a></li>
+                    <li class="breadcrumb-item active" th:text="${subject.code + ' - ' + subject.name}">Subject</li>
+                </ol>
+            </nav>
+            <a th:href="@{/admin/attendance/student/{id}(id=${student.id})}" class="btn btn-sm btn-light"><i class="bi bi-arrow-left me-1"></i>Back to Subjects</a>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-md-3">
+                <div class="cf-kpi-card">
+                    <div class="cf-kpi-label">Subject Attendance</div>
+                    <div class="cf-kpi-value mt-1" th:text="${percentage + '%'}">0%</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="cf-kpi-card">
+                    <div class="cf-kpi-label">Total Classes</div>
+                    <div class="cf-kpi-value mt-1" th:text="${totalCount}">0</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="cf-kpi-card">
+                    <div class="cf-kpi-label">Present Dates</div>
+                    <div class="cf-kpi-value text-success mt-1" th:text="${presentCount}">0</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="cf-kpi-card">
+                    <div class="cf-kpi-label">Absent Dates</div>
+                    <div class="cf-kpi-value text-danger mt-1" th:text="${absentCount}">0</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="cf-card">
+            <div class="cf-card-header flex-wrap">
+                <h2 class="h6 mb-0 fw-bold">
+                    <span th:text="${subject.code + ' - ' + subject.name}"></span>
+                    <span class="text-muted fw-normal small ms-1" th:text="'(' + ${student.user.fullName} + ')'"></span>
+                </h2>
+                <div class="btn-group btn-group-sm">
+                    <a th:href="@{/admin/attendance/student/{sid}/subject/{subId}(sid=${student.id},subId=${subject.id})}"
+                       class="btn" th:classappend="${filterStatus == null} ? 'btn-primary' : 'btn-outline-secondary'">All</a>
+                    <a th:href="@{/admin/attendance/student/{sid}/subject/{subId}(sid=${student.id},subId=${subject.id},status='PRESENT')}"
+                       class="btn" th:classappend="${filterStatus != null and filterStatus.name() == 'PRESENT'} ? 'btn-success' : 'btn-outline-success'">Present</a>
+                    <a th:href="@{/admin/attendance/student/{sid}/subject/{subId}(sid=${student.id},subId=${subject.id},status='ABSENT')}"
+                       class="btn" th:classappend="${filterStatus != null and filterStatus.name() == 'ABSENT'} ? 'btn-danger' : 'btn-outline-danger'">Absent</a>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table cf-table mb-0">
+                    <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Day</th>
+                        <th>Status</th>
+                        <th>Marked By Teacher</th>
+                        <th>Remarks</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(records)}">
+                        <td colspan="5" class="cf-empty-state"><i class="bi bi-calendar-x"></i>No attendance dates recorded for this filter.</td>
+                    </tr>
+                    <tr th:each="r : ${records}">
+                        <td class="fw-semibold" th:text="${r.attendanceDate}"></td>
+                        <td class="small text-muted" th:text="${r.attendanceDate.dayOfWeek}"></td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${r.status.name() == 'PRESENT'} ? 'cf-badge-soft-success' : 'cf-badge-soft-danger'"
+                                  th:text="${r.status}"></span>
+                        </td>
+                        <td class="small" th:text="${r.teacher != null ? r.teacher.user.fullName : 'N/A'}"></td>
+                        <td class="small text-muted" th:text="${r.remarks != null ? r.remarks : '-'}"></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </th:block>
+</div>
+</body>
+</html>

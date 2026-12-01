@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Department Details')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: layout(${department.name}, ~{::content})}">
+    <th:block th:fragment="content">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <a th:href="@{/admin/departments}" class="btn btn-light btn-sm"><i class="bi bi-arrow-left me-1"></i>Back to Departments</a>
+            <button type="button" class="btn btn-primary btn-sm"
+                    th:data-id="${department.id}" th:data-code="${department.code}" th:data-name="${department.name}"
+                    th:data-desc="${department.description}" th:data-head="${department.headTeacherId}" th:data-active="${department.active}"
+                    onclick="openDeptDetailEditModal(this)">
+                <i class="bi bi-pencil me-1"></i>Edit Department
+            </button>
+        </div>
+        <div class="row g-3 mb-4">
+            <div class="col-md-4"><div class="cf-kpi-card"><div class="cf-kpi-label">Courses</div><div class="cf-kpi-value" th:text="${#lists.size(courses)}">0</div></div></div>
+            <div class="col-md-4"><div class="cf-kpi-card"><div class="cf-kpi-label">Teachers</div><div class="cf-kpi-value" th:text="${#lists.size(teachers)}">0</div></div></div>
+            <div class="col-md-4"><div class="cf-kpi-card"><div class="cf-kpi-label">Students</div><div class="cf-kpi-value" th:text="${#lists.size(students)}">0</div></div></div>
+        </div>
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <div class="cf-card">
+                    <div class="cf-card-header"><h2 class="h6 mb-0 fw-bold">Department Teachers</h2></div>
+                    <div class="table-responsive">
+                        <table class="table cf-table mb-0">
+                            <thead><tr><th>Emp ID</th><th>Name</th><th>Designation</th></tr></thead>
+                            <tbody>
+                            <tr th:if="${#lists.isEmpty(teachers)}"><td colspan="3" class="text-center text-muted py-3">No teachers assigned.</td></tr>
+                            <tr th:each="t : ${teachers}">
+                                <td class="fw-bold text-primary" th:text="${t.employeeId}"></td>
+                                <td th:text="${t.user.fullName}"></td>
+                                <td th:text="${t.designation}"></td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="cf-card">
+                    <div class="cf-card-header"><h2 class="h6 mb-0 fw-bold">Department Courses</h2></div>
+                    <div class="table-responsive">
+                        <table class="table cf-table mb-0">
+                            <thead><tr><th>Code</th><th>Name</th><th>Semesters</th></tr></thead>
+                            <tbody>
+                            <tr th:if="${#lists.isEmpty(courses)}"><td colspan="3" class="text-center text-muted py-3">No courses added.</td></tr>
+                            <tr th:each="c : ${courses}">
+                                <td class="fw-bold text-primary" th:text="${c.code}"></td>
+                                <td th:text="${c.name}"></td>
+                                <td th:text="${c.totalSemesters}"></td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Edit Department Popup Modal -->
+        <div class="modal fade cf-modal-modern" id="deptDetailEditModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title fw-bold mb-0"><i class="bi bi-pencil-square me-2"></i>Edit Department</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <form th:action="@{/admin/departments/save}" method="post">
+                        <div class="modal-body">
+                            <input type="hidden" name="id" id="ddId">
+                            <div class="mb-3"><label class="form-label small fw-semibold">Department Code *</label><input type="text" name="code" id="ddCode" class="form-control" required></div>
+                            <div class="mb-3"><label class="form-label small fw-semibold">Department Name *</label><input type="text" name="name" id="ddName" class="form-control" required></div>
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Department Head (HOD)</label>
+                                <select name="headTeacherId" id="ddHead" class="form-select">
+                                    <option value="">-- Select Teacher (Optional) --</option>
+                                    <option th:each="t : ${allTeachers}" th:value="${t.id}" th:text="${t.user.fullName + ' (' + t.employeeId + ')'}"></option>
+                                </select>
+                            </div>
+                            <div class="mb-3"><label class="form-label small fw-semibold">Description</label><textarea name="description" id="ddDesc" class="form-control" rows="2"></textarea></div>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" name="active" id="ddActive" value="true">
+                                <label class="form-check-label small fw-semibold" for="ddActive">Department Active</label>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                            <button type="submit" class="btn btn-primary px-4">Save Changes</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <script>
+            function openDeptDetailEditModal(btn) {
+                document.getElementById('ddId').value = btn.dataset.id;
+                document.getElementById('ddCode').value = btn.dataset.code || '';
+                document.getElementById('ddName').value = btn.dataset.name || '';
+                document.getElementById('ddDesc').value = btn.dataset.desc || '';
+                document.getElementById('ddHead').value = btn.dataset.head || '';
+                document.getElementById('ddActive').checked = btn.dataset.active === 'true';
+                bootstrap.Modal.getOrCreateInstance(document.getElementById('deptDetailEditModal')).show();
+            }
+        </script>
+    </th:block>
+</div>
+</body>
+</html>

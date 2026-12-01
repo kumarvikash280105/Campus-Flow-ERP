@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My Profile')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: layout('My Faculty Profile', ~{::content})}">
+    <th:block th:fragment="content">
+        <div class="row g-4">
+            <div class="col-lg-5">
+                <div class="cf-card p-4">
+                    <h4 class="fw-bold mb-1" th:text="${teacher.user.fullName}"></h4>
+                    <div class="text-primary small fw-semibold mb-3" th:text="${teacher.employeeId + ' • ' + teacher.designation}"></div>
+                    <p class="small mb-1"><strong>Department:</strong> <span th:text="${teacher.department.name}"></span></p>
+                    <p class="small mb-1"><strong>Email:</strong> <span th:text="${teacher.user.email}"></span></p>
+                    <p class="small mb-3"><strong>Joining Date:</strong> <span th:text="${teacher.joiningDate != null ? teacher.joiningDate : '-'}"></span></p>
+                    <a th:href="@{/teacher/id-card}" class="btn btn-primary btn-sm w-100">
+                        <i class="bi bi-person-badge me-1"></i>Download My ID Card (PDF)
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-7">
+                <div class="cf-card">
+                    <div class="cf-card-header">
+                        <h2 class="h6 mb-0 fw-bold"><i class="bi bi-person-vcard me-2 text-primary"></i>Faculty Contact & Qualification</h2>
+                        <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#teacherSelfEditModal">
+                            <i class="bi bi-pencil me-1"></i>Edit Details
+                        </button>
+                    </div>
+                    <div class="cf-card-body row g-3 small">
+                        <div class="col-md-6"><strong>Phone:</strong> <span th:text="${teacher.phone != null ? teacher.phone : '-'}"></span></div>
+                        <div class="col-md-6"><strong>Qualification:</strong> <span th:text="${teacher.qualification != null ? teacher.qualification : '-'}"></span></div>
+                        <div class="col-md-6"><strong>Specialization:</strong> <span th:text="${teacher.specialization != null ? teacher.specialization : '-'}"></span></div>
+                        <div class="col-md-6"><strong>Max Weekly Hours:</strong> <span th:text="${teacher.maxWeeklyHours}">18</span> hrs</div>
+                        <div class="col-12"><strong>Address:</strong> <span th:text="${teacher.address != null ? teacher.address : '-'}"></span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Teacher Self Edit Popup Modal -->
+        <div class="modal fade cf-modal-modern" id="teacherSelfEditModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <div>
+                            <h5 class="modal-title fw-bold mb-0"><i class="bi bi-pencil-square me-2"></i>Update Permitted Details</h5>
+                            <small class="opacity-75">Update your phone, qualification, specialization, and address</small>
+                        </div>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <form th:action="@{/teacher/profile}" method="post">
+                        <div class="modal-body">
+                            <div class="mb-3"><label class="form-label small fw-semibold">Phone (10-digit Indian)</label><input type="tel" name="phone" th:value="${teacher.phone}" class="form-control" maxlength="10" minlength="10" pattern="[6-9][0-9]{9}" inputmode="numeric" data-indian-phone="true" placeholder="e.g. 9876543210"></div>
+                            <div class="mb-3"><label class="form-label small fw-semibold">Qualification</label><input type="text" name="qualification" th:value="${teacher.qualification}" class="form-control"></div>
+                            <div class="mb-3"><label class="form-label small fw-semibold">Specialization</label><input type="text" name="specialization" th:value="${teacher.specialization}" class="form-control"></div>
+                            <div class="mb-0"><label class="form-label small fw-semibold">Address</label><input type="text" name="address" th:value="${teacher.address}" class="form-control"></div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                            <button type="submit" class="btn btn-primary px-4"><i class="bi bi-check2-circle me-1"></i>Save Changes</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </th:block>
+</div>
+</body>
+</html>

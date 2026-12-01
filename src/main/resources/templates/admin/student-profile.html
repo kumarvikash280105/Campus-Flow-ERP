@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Student Profile')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: layout('Student Profile', ~{::content})}">
+    <th:block th:fragment="content">
+        <div class="d-flex justify-content-between mb-3">
+            <a th:href="@{/admin/students}" class="btn btn-sm btn-light"><i class="bi bi-arrow-left me-1"></i>Back to Students</a>
+            <div class="d-flex gap-2">
+                <a th:href="@{/admin/students/{id}/id-card(id=${student.id})}" class="btn btn-sm btn-info text-white">
+                    <i class="bi bi-person-badge me-1"></i>Download ID Card
+                </a>
+                <button type="button" class="btn btn-sm btn-primary"
+                        th:data-id="${student.id}" th:data-fullname="${student.user.fullName}" th:data-username="${student.user.username}"
+                        th:data-email="${student.user.email}" th:data-regno="${student.registrationNumber}" th:data-rollno="${student.rollNumber}"
+                        th:data-deptid="${student.department.id}" th:data-courseid="${student.course.id}"
+                        th:data-semid="${student.semester.id}" th:data-secid="${student.section.id}"
+                        th:data-academicyear="${student.academicYear}" th:data-phone="${student.phone}"
+                        th:data-gender="${student.gender}" th:data-dob="${student.dateOfBirth}"
+                        th:data-address="${student.address}" th:data-city="${student.city}" th:data-state="${student.state}"
+                        th:data-guardianname="${student.guardianName}" th:data-guardianphone="${student.guardianPhone}"
+                        onclick="openStudentEditModal(this)">
+                    <i class="bi bi-pencil me-1"></i>Edit Profile
+                </button>
+                <form th:action="@{/admin/students/{id}/delete(id=${student.id})}" method="post" class="d-inline"
+                      data-confirm="Permanently delete this student and their registered login ID?">
+                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash me-1"></i>Delete Student</button>
+                </form>
+            </div>
+        </div>
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="cf-card p-4 text-center">
+                    <img th:if="${student.user.profileImage != null}" th:src="@{'/uploads/' + ${student.user.profileImage}}"
+                         class="rounded-circle mb-3 object-fit-cover" style="width:96px;height:96px;" alt="Student Photo">
+                    <div th:if="${student.user.profileImage == null}" class="cf-avatar mx-auto mb-3"
+                         style="width:84px;height:84px;font-size:2rem;"
+                         th:text="${#strings.substring(student.user.fullName,0,1).toUpperCase()}">S</div>
+                    <h4 class="fw-bold mb-1" th:text="${student.user.fullName}">Name</h4>
+                    <div class="text-primary fw-semibold small mb-2" th:text="${student.rollNumber + ' • ' + student.registrationNumber}"></div>
+                    <span class="badge cf-badge-soft-success" th:text="${student.status}">ACTIVE</span>
+                    <hr>
+                    <div class="text-start small">
+                        <p class="mb-1"><strong>Department:</strong> <span th:text="${student.department.name}"></span></p>
+                        <p class="mb-1"><strong>Course:</strong> <span th:text="${student.course.name}"></span></p>
+                        <p class="mb-1"><strong>Semester:</strong> <span th:text="${student.semester.name + ' (Sec ' + student.section.name + ')'}"></span></p>
+                        <p class="mb-0"><strong>Academic Year:</strong> <span th:text="${student.academicYear}"></span></p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-8">
+                <div class="cf-card mb-4">
+                    <div class="cf-card-header"><h2 class="h6 mb-0 fw-bold">Personal & Contact Details</h2></div>
+                    <div class="cf-card-body row g-3 small">
+                        <div class="col-md-6"><strong>Email:</strong> <span th:text="${student.user.email}"></span></div>
+                        <div class="col-md-6"><strong>Phone:</strong> <span th:text="${student.phone != null ? student.phone : '-'}"></span></div>
+                        <div class="col-md-6"><strong>Guardian:</strong> <span th:text="${student.guardianName != null ? student.guardianName : '-'}"></span></div>
+                        <div class="col-md-6"><strong>Guardian Phone:</strong> <span th:text="${student.guardianPhone != null ? student.guardianPhone : '-'}"></span></div>
+                        <div class="col-12"><strong>Address:</strong> <span th:text="${(student.address != null ? student.address : '') + ' ' + (student.city != null ? student.city : '') + ' ' + (student.state != null ? student.state : '')}"></span></div>
+                    </div>
+                </div>
+
+                <div class="cf-card">
+                    <div class="cf-card-header"><h2 class="h6 mb-0 fw-bold">Enrolled Subjects</h2></div>
+                    <div class="table-responsive">
+                        <table class="table cf-table mb-0">
+                            <thead><tr><th>Code</th><th>Subject</th><th>Credits</th><th>Type</th></tr></thead>
+                            <tbody>
+                            <tr th:if="${#lists.isEmpty(enrolledSubjects)}"><td colspan="4" class="text-center text-muted py-3">No subjects enrolled.</td></tr>
+                            <tr th:each="e : ${enrolledSubjects}">
+                                <td class="fw-bold text-primary" th:text="${e.subject.code}"></td>
+                                <td th:text="${e.subject.name}"></td>
+                                <td th:text="${e.subject.credits}"></td>
+                                <td th:text="${e.subject.subjectType}"></td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <th:block th:replace="~{fragments/edit-modals :: studentEditModal}"/>
+    </th:block>
+</div>
+</body>
+</html>

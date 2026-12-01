@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Study Materials')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: layout('Study Materials Repository', ~{::content})}">
+    <th:block th:fragment="content">
+        <div class="cf-card mb-3 p-3">
+            <form th:action="@{/student/materials}" method="get" class="row g-2 align-items-end">
+                <div class="col-md-3"><input type="text" name="keyword" th:value="${keyword}" class="form-control form-control-sm" placeholder="Search title or subject..."></div>
+                <div class="col-md-2">
+                    <select name="semesterId" class="form-select form-select-sm" onchange="this.form.submit()">
+                        <option value="">All Semesters</option>
+                        <option th:each="sem : ${courseSemesters}" th:value="${sem.id}" th:text="${sem.name}" th:selected="${selectedSemesterId == sem.id}"></option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <select name="subjectId" class="form-select form-select-sm">
+                        <option value="">All Engineering Subjects</option>
+                        <option th:each="sub : ${courseSubjects}" th:value="${sub.id}" th:text="${'[' + sub.semester.name + '] ' + sub.code + ' - ' + sub.name}" th:selected="${selectedSubjectId == sub.id}"></option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <select name="category" class="form-select form-select-sm">
+                        <option value="">All Categories</option>
+                        <option th:each="c : ${categories}" th:value="${c}" th:text="${c.label}" th:selected="${selectedCategory == c}"></option>
+                    </select>
+                </div>
+                <div class="col-md-2 d-flex gap-2">
+                    <button type="submit" class="btn btn-sm btn-primary flex-fill">Filter</button>
+                    <a th:href="@{/student/materials}" class="btn btn-sm btn-light">Clear</a>
+                </div>
+            </form>
+        </div>
+
+        <div class="cf-card">
+            <div class="table-responsive">
+                <table class="table cf-table mb-0">
+                    <thead><tr><th>Material Title</th><th>Subject</th><th>Category</th><th>Uploaded By</th><th>Date</th><th class="text-end">Download</th></tr></thead>
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(materials)}"><td colspan="6" class="cf-empty-state"><i class="bi bi-folder2-open"></i>No study materials found.</td></tr>
+                    <tr th:each="m : ${materials}">
+                        <td><div class="fw-semibold" th:text="${m.title}"></div><small class="text-muted" th:text="${m.description}"></small></td>
+                        <td th:text="${'[' + m.semester.name + '] ' + m.subject.code + ' - ' + m.subject.name}"></td>
+                        <td><span class="badge cf-badge-soft-info" th:text="${m.category.label}"></span></td>
+                        <td th:text="${m.uploadedByUser.fullName}"></td>
+                        <td class="small text-muted" th:text="${#temporals.format(m.uploadDate, 'dd MMM yyyy')}"></td>
+                        <td class="text-end">
+                            <a th:href="@{/files/material/{id}(id=${m.id})}" class="btn btn-sm btn-primary"><i class="bi bi-download me-1"></i>Download</a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </th:block>
+</div>
+</body>
+</html>

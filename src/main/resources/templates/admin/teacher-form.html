@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<div th:replace="~{fragments/layout :: layout(${pageTitle}, ~{::content})}">
+    <th:block th:fragment="content">
+        <div class="mb-3"><a th:href="@{/admin/teachers}" class="btn btn-sm btn-light"><i class="bi bi-arrow-left me-1"></i>Back to Teachers</a></div>
+        <div class="cf-card">
+            <div class="cf-card-body">
+                <form th:action="@{/admin/teachers/save}" th:object="${teacherForm}" method="post">
+                    <input type="hidden" th:field="*{id}">
+                    <div class="alert alert-info py-2 small mb-3" th:if="${teacherForm.id == null}">
+                        <i class="bi bi-magic me-1"></i>
+                        <strong>Auto ID & First-Time Password:</strong> Leave <em>Teacher / Employee ID, Login ID,</em> or <em>Password</em> blank to auto-generate the Faculty ID and let the teacher create their own password on first login.
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-md-4"><label class="form-label small fw-semibold">Full Name *</label><input type="text" th:field="*{fullName}" class="form-control" required></div>
+                        <div class="col-md-4"><label class="form-label small fw-semibold">Login ID / Username <span class="text-muted fw-normal" th:if="${teacherForm.id == null}">(Auto if blank)</span></label><input type="text" th:field="*{username}" class="form-control" th:readonly="${teacherForm.id != null}" placeholder="Auto-set to Faculty ID"></div>
+                        <div class="col-md-4"><label class="form-label small fw-semibold">Email *</label><input type="email" th:field="*{email}" class="form-control" required></div>
+                        <div class="col-md-4"><label class="form-label small fw-semibold" th:text="${teacherForm.id == null ? 'Initial Password (Optional - teacher sets on 1st login)' : 'New Password (optional)'}"></label><input type="password" th:field="*{password}" class="form-control" placeholder="Leave blank for teacher self-setup"></div>
+                        <div class="col-md-4"><label class="form-label small fw-semibold">Teacher / Employee ID <span class="text-muted fw-normal" th:if="${teacherForm.id == null}">(Auto if blank)</span></label><input type="text" th:field="*{employeeId}" class="form-control" placeholder="e.g. FAC-2026-003 (auto)"></div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Department *</label>
+                            <select th:field="*{departmentId}" class="form-select" required>
+                                <option value="">-- Select --</option>
+                                <option th:each="d : ${departments}" th:value="${d.id}" th:text="${d.name}"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-4"><label class="form-label small fw-semibold">Designation *</label><input type="text" th:field="*{designation}" class="form-control" required></div>
+                        <div class="col-md-4"><label class="form-label small fw-semibold">Qualification</label><input type="text" th:field="*{qualification}" class="form-control"></div>
+                        <div class="col-md-4"><label class="form-label small fw-semibold">Specialization</label><input type="text" th:field="*{specialization}" class="form-control"></div>
+                        <div class="col-md-3"><label class="form-label small fw-semibold">Phone (10-digit Indian)</label><input type="tel" th:field="*{phone}" class="form-control" maxlength="10" minlength="10" pattern="[6-9][0-9]{9}" inputmode="numeric" data-indian-phone="true" placeholder="e.g. 9876543210" title="Valid 10-digit Indian mobile starting with 6-9"></div>
+                        <div class="col-md-3"><label class="form-label small fw-semibold">Joining Date</label><input type="date" th:field="*{joiningDate}" class="form-control"></div>
+                        <div class="col-md-3"><label class="form-label small fw-semibold">Max Weekly Hours</label><input type="number" th:field="*{maxWeeklyHours}" class="form-control" min="1"></div>
+                        <div class="col-md-3"><label class="form-label small fw-semibold">Gender</label><select th:field="*{gender}" class="form-select"><option value="">--</option><option value="Male">Male</option><option value="Female">Female</option></select></div>
+                        <div class="col-12"><label class="form-label small fw-semibold">Address</label><input type="text" th:field="*{address}" class="form-control"></div>
+                    </div>
+                    <button type="submit" class="btn btn-primary mt-4 px-4">Save Teacher</button>
+                </form>
+            </div>
+        </div>
+    </th:block>
+</div>
+</body>
+</html>

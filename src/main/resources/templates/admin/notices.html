@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Notice Management')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: layout('Notice & Announcement Management', ~{::content})}">
+    <th:block th:fragment="content">
+        <div class="cf-page-banner d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3">
+            <div class="d-flex align-items-center gap-3">
+                <div class="cf-page-banner-icon"><i class="bi bi-megaphone-fill"></i></div>
+                <div>
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                        <h2 class="h4 fw-bold mb-0">Notice &amp; Announcement Management</h2>
+                        <span class="cf-hero-pill" th:text="${#lists.size(notices) + ' Notices'}">0 Notices</span>
+                    </div>
+                    <p class="mb-0 small opacity-75">Broadcast circular notices across departments, semesters, students, or faculty from one unified hub.</p>
+                </div>
+            </div>
+            <div>
+                <button type="button" class="btn cf-btn-glass px-3 py-2" onclick="openNoticeModal(null)">
+                    <i class="bi bi-plus-circle me-1"></i> Publish Notice
+                </button>
+            </div>
+        </div>
+
+        <div class="cf-card">
+            <div class="cf-card-header">
+                <h2 class="h6 mb-0 fw-bold"><i class="bi bi-broadcast me-2 text-primary"></i>Published Notices</h2>
+                <button type="button" class="btn btn-sm btn-primary" onclick="openNoticeModal(null)">
+                    <i class="bi bi-plus-lg me-1"></i>New Notice
+                </button>
+            </div>
+            <div class="table-responsive">
+                <table class="table cf-table mb-0">
+                    <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Category / Audience</th>
+                        <th>Target Scope</th>
+                        <th>Validity</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(notices)}">
+                        <td colspan="5" class="cf-empty-state"><i class="bi bi-megaphone"></i>No notices published yet.</td>
+                    </tr>
+                    <tr th:each="n : ${notices}">
+                        <td>
+                            <div class="fw-semibold" th:text="${n.title}"></div>
+                            <small class="text-muted" th:text="${#strings.abbreviate(n.content, 80)}"></small>
+                        </td>
+                        <td>
+                            <span class="badge cf-badge-soft-info" th:text="${n.category}"></span>
+                            <span class="badge cf-badge-soft-primary" th:text="${n.audience}"></span>
+                        </td>
+                        <td class="small">
+                            <span th:if="${n.department != null}" th:text="${n.department.code}"></span>
+                            <span th:if="${n.semester != null}" th:text="${' • ' + n.semester.course.code + ' ' + n.semester.name}"></span>
+                            <span th:if="${n.department == null and n.semester == null}" class="text-muted">Institution Wide</span>
+                        </td>
+                        <td class="small text-muted">
+                            <span th:text="${n.publishDate}"></span>
+                            <span th:if="${n.expiryDate != null}" th:text="${' → ' + n.expiryDate}"></span>
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <button type="button" class="btn btn-sm btn-light me-1" title="Edit in Popup"
+                                    th:data-id="${n.id}"
+                                    th:data-title="${n.title}"
+                                    th:data-cat="${n.category}"
+                                    th:data-aud="${n.audience}"
+                                    th:data-dept="${n.department != null ? n.department.id : ''}"
+                                    th:data-sem="${n.semester != null ? n.semester.id : ''}"
+                                    th:data-pub="${n.publishDate}"
+                                    th:data-exp="${n.expiryDate}"
+                                    th:data-content="${n.content}"
+                                    onclick="openNoticeModal(this)">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+                            <a th:if="${n.attachmentName != null}" th:href="@{/files/notice/{id}(id=${n.id})}"
+                               class="btn btn-sm btn-outline-primary me-1" title="Download Attachment">
+                                <i class="bi bi-paperclip"></i>
+                            </a>
+                            <form th:action="@{/admin/notices/{id}/delete(id=${n.id})}" method="post" class="d-inline" data-confirm="Delete this notice?">
+                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete Notice"><i class="bi bi-trash"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Publish / Edit Notice Modal Popup -->
+        <div class="modal fade cf-modal-modern" id="noticeModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <div>
+                            <h5 class="modal-title fw-bold mb-0" id="noticeModalTitle"><i class="bi bi-megaphone me-2"></i>Publish Notice</h5>
+                            <small class="opacity-75">Send targeted announcements with optional document attachments</small>
+                        </div>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <form th:action="@{/admin/notices/save}" method="post" enctype="multipart/form-data">
+                        <div class="modal-body">
+                            <input type="hidden" name="id" id="nId">
+                            <div class="row g-3">
+                                <div class="col-12">
+                                    <label class="form-label small fw-semibold">Title *</label>
+                                    <input type="text" name="title" id="nTitle" class="form-control" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-semibold">Category</label>
+                                    <select name="category" id="nCat" class="form-select">
+                                        <option th:each="c : ${categories}" th:value="${c}" th:text="${c}"></option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-semibold">Audience</label>
+                                    <select name="audience" id="nAud" class="form-select">
+                                        <option th:each="a : ${audiences}" th:value="${a}" th:text="${a}"></option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-semibold">Department (Optional)</label>
+                                    <select name="departmentId" id="nDept" class="form-select"
+                                            onchange="onAcademicScopeChange('DEPARTMENT', {deptId:'nDept', semId:'nSem', defaultLabel:'All / Institution Wide'})">
+                                        <option value="">All / Institution Wide</option>
+                                        <option th:each="d : ${departments}" th:value="${d.id}" th:text="${d.name}"></option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-semibold">Semester (Optional)</label>
+                                    <select name="semesterId" id="nSem" class="form-select">
+                                        <option value="">All Semesters</option>
+                                        <option th:each="s : ${semesters}" th:value="${s.id}" th:text="${s.course.code + ' - ' + s.name}"></option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-semibold">Publish Date</label>
+                                    <input type="date" name="publishDate" id="nPub" class="form-control">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-semibold">Expiry Date</label>
+                                    <input type="date" name="expiryDate" id="nExp" class="form-control">
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label small fw-semibold">Notice Content *</label>
+                                    <textarea name="content" id="nContent" class="form-control" rows="4" required></textarea>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label small fw-semibold">Attachment (Optional)</label>
+                                    <input type="file" name="attachment" id="nAttachment" class="form-control">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                            <button type="submit" class="btn btn-primary px-4"><i class="bi bi-send-check me-1"></i>Save &amp; Publish Notice</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            async function openNoticeModal(btn) {
+                const title = document.getElementById('noticeModalTitle');
+                document.getElementById('nAttachment').value = '';
+                if (btn && btn.dataset.id) {
+                    title.innerHTML = '<i class="bi bi-pencil-square me-2"></i>Edit Notice';
+                    document.getElementById('nId').value = btn.dataset.id;
+                    document.getElementById('nTitle').value = btn.dataset.title || '';
+                    document.getElementById('nCat').value = btn.dataset.cat || '';
+                    document.getElementById('nAud').value = btn.dataset.aud || '';
+                    document.getElementById('nDept').value = btn.dataset.dept || '';
+                    await onAcademicScopeChange('DEPARTMENT', {
+                        deptId: 'nDept',
+                        semId: 'nSem',
+                        defaultLabel: 'All / Institution Wide'
+                    });
+                    document.getElementById('nSem').value = btn.dataset.sem || '';
+                    document.getElementById('nPub').value = btn.dataset.pub || '';
+                    document.getElementById('nExp').value = btn.dataset.exp || '';
+                    document.getElementById('nContent').value = btn.dataset.content || '';
+                } else {
+                    title.innerHTML = '<i class="bi bi-megaphone me-2"></i>Publish Notice';
+                    document.getElementById('nId').value = '';
+                    document.getElementById('nTitle').value = '';
+                    document.getElementById('nDept').value = '';
+                    await onAcademicScopeChange('DEPARTMENT', {
+                        deptId: 'nDept',
+                        semId: 'nSem',
+                        defaultLabel: 'All / Institution Wide'
+                    });
+                    document.getElementById('nSem').value = '';
+                    document.getElementById('nPub').value = new Date().toISOString().split('T')[0];
+                    document.getElementById('nExp').value = '';
+                    document.getElementById('nContent').value = '';
+                }
+                bootstrap.Modal.getOrCreateInstance(document.getElementById('noticeModal')).show();
+            }
+        </script>
+    </th:block>
+</div>
+</body>
+</html>

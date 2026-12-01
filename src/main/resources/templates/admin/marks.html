@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Marks & Results Review')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: layout('Marks Review & Result Publication', ~{::content})}">
+    <th:block th:fragment="content">
+        <div class="cf-card mb-3 p-3">
+            <form th:action="@{/admin/marks}" method="get" class="row g-2 align-items-end">
+                <div class="col-md-5">
+                    <label class="form-label small fw-semibold">Examination</label>
+                    <select name="examId" class="form-select form-select-sm">
+                        <option value="">All Examinations</option>
+                        <option th:each="e : ${exams}" th:value="${e.id}" th:text="${e.name}" th:selected="${selectedExamId == e.id}"></option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small fw-semibold">Approval Status</label>
+                    <select name="status" class="form-select form-select-sm">
+                        <option value="">All Statuses</option>
+                        <option th:each="st : ${statuses}" th:value="${st}" th:text="${st}" th:selected="${selectedStatus == st}"></option>
+                    </select>
+                </div>
+                <div class="col-md-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-sm btn-primary flex-fill">Filter</button>
+                    <a th:href="@{/admin/marks}" class="btn btn-sm btn-light">Reset</a>
+                </div>
+            </form>
+        </div>
+
+        <div class="mb-3 d-flex gap-2" th:if="${selectedExamId != null}">
+            <form th:action="@{/admin/marks/exam/{id}/approve-all(id=${selectedExamId})}" method="post">
+                <button type="submit" class="btn btn-sm btn-outline-success"><i class="bi bi-check2-all me-1"></i>Approve All Submitted</button>
+            </form>
+            <form th:action="@{/admin/marks/exam/{id}/publish(id=${selectedExamId})}" method="post" data-confirm="Publish all approved results to students?">
+                <button type="submit" class="btn btn-sm btn-success"><i class="bi bi-megaphone me-1"></i>Publish Results</button>
+            </form>
+        </div>
+
+        <div class="cf-card">
+            <div class="table-responsive">
+                <table class="table cf-table mb-0">
+                    <thead><tr><th>Student</th><th>Exam & Subject</th><th>Total / Max</th><th>% & Grade</th><th>Result</th><th>Workflow</th><th class="text-end">Actions</th></tr></thead>
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(marksList)}"><td colspan="7" class="cf-empty-state"><i class="bi bi-award"></i>No marks entries found.</td></tr>
+                    <tr th:each="m : ${marksList}">
+                        <td><div class="fw-bold" th:text="${m.student.rollNumber}"></div><small class="text-muted" th:text="${m.student.user.fullName}"></small></td>
+                        <td><div class="small fw-semibold" th:text="${m.examination.name}"></div><small class="text-primary" th:text="${m.subject.code + ' - ' + m.subject.name}"></small></td>
+                        <td class="fw-bold" th:text="${m.totalMarks + ' / ' + m.maxTotalMarks}"></td>
+                        <td th:text="${m.percentage + '% (' + m.grade + ')'}"></td>
+                        <td><span class="badge" th:classappend="${m.resultStatus.name() == 'PASS'} ? 'cf-badge-soft-success' : 'cf-badge-soft-danger'" th:text="${m.resultStatus}"></span></td>
+                        <td><span class="badge cf-badge-soft-primary" th:text="${m.approvalStatus}"></span></td>
+                        <td class="text-end text-nowrap">
+                            <form th:if="${m.approvalStatus.name() == 'SUBMITTED'}" th:action="@{/admin/marks/{id}/approve(id=${m.id})}" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-outline-success">Approve</button>
+                            </form>
+                            <form th:if="${m.approvalStatus.name() == 'SUBMITTED'}" th:action="@{/admin/marks/{id}/reject(id=${m.id})}" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Reject</button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </th:block>
+</div>
+</body>
+</html>

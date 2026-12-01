@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My Subjects')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: layout('My Assigned Subjects', ~{::content})}">
+    <th:block th:fragment="content">
+        <div class="cf-card">
+            <div class="table-responsive">
+                <table class="table cf-table mb-0">
+                    <thead><tr><th>Subject Code</th><th>Subject Name</th><th>Course & Semester</th><th>Section</th><th>Credits</th><th>Year</th></tr></thead>
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(assignments)}"><td colspan="6" class="cf-empty-state"><i class="bi bi-book"></i>No subjects assigned yet.</td></tr>
+                    <tr th:each="a : ${assignments}">
+                        <td class="fw-bold text-primary" th:text="${a.subject.code}"></td>
+                        <td th:text="${a.subject.name}"></td>
+                        <td th:text="${a.section.semester.course.code + ' • ' + a.section.semester.name}"></td>
+                        <td><span class="badge cf-badge-soft-primary" th:text="'Sec ' + ${a.section.name}"></span></td>
+                        <td th:text="${a.subject.credits}"></td>
+                        <td th:text="${a.academicYear}"></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </th:block>
+</div>
+</body>
+</html>

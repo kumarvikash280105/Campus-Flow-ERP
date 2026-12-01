@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('User Accounts')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: layout('Centralized User Accounts', ~{::content})}">
+    <th:block th:fragment="content">
+        <div class="cf-card mb-3 p-3">
+            <form th:action="@{/admin/users}" method="get" class="row g-2 align-items-end">
+                <div class="col-md-5"><input type="text" name="keyword" th:value="${keyword}" class="form-control form-control-sm" placeholder="Search username, full name, email..."></div>
+                <div class="col-md-3">
+                    <select name="role" class="form-select form-select-sm">
+                        <option value="">All Roles</option>
+                        <option th:each="r : ${roles}" th:value="${r}" th:text="${r.displayName}" th:selected="${selectedRole == r}"></option>
+                    </select>
+                </div>
+                <div class="col-md-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-sm btn-primary flex-fill">Filter</button>
+                    <a th:href="@{/admin/users}" class="btn btn-sm btn-light">Reset</a>
+                </div>
+            </form>
+        </div>
+        <div class="cf-card">
+            <div class="table-responsive">
+                <table class="table cf-table mb-0">
+                    <thead><tr><th>Username</th><th>Full Name</th><th>Email</th><th>Role</th><th>Status</th><th>Last Login</th><th class="text-end">Action</th></tr></thead>
+                    <tbody>
+                    <tr th:each="u : ${usersPage.content}">
+                        <td class="fw-bold" th:text="${u.username}"></td>
+                        <td th:text="${u.fullName}"></td>
+                        <td th:text="${u.email}"></td>
+                        <td><span class="badge cf-badge-soft-primary" th:text="${u.role.displayName}"></span></td>
+                        <td>
+                            <span class="badge" th:classappend="${u.active} ? 'cf-badge-soft-success' : 'cf-badge-soft-danger'"
+                                  th:text="${u.active ? 'Active' : 'Deactivated'}"></span>
+                        </td>
+                        <td class="small text-muted" th:text="${u.lastLogin != null ? #temporals.format(u.lastLogin, 'dd MMM HH:mm') : 'Never'}"></td>
+                        <td class="text-end">
+                            <form th:if="${u.username != currentUser.username}" th:action="@{/admin/users/{id}/toggle(id=${u.id})}" method="post"
+                                  data-confirm="Toggle activation status for this user account?">
+                                <button type="submit" class="btn btn-sm" th:classappend="${u.active} ? 'btn-outline-danger' : 'btn-outline-success'"
+                                        th:text="${u.active ? 'Deactivate' : 'Activate'}"></button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </th:block>
+</div>
+</body>
+</html>

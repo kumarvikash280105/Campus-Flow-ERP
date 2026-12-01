@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Evaluate Submissions')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: layout('Evaluate Submissions: ' + ${assignment.title}, ~{::content})}">
+    <th:block th:fragment="content">
+        <div class="mb-3"><a th:href="@{/teacher/assignments}" class="btn btn-sm btn-light"><i class="bi bi-arrow-left me-1"></i>Back to Assignments</a></div>
+        <div class="cf-card">
+            <div class="table-responsive">
+                <table class="table cf-table mb-0">
+                    <thead><tr><th>Student</th><th>Submission</th><th>Submitted At</th><th>Status</th><th>Evaluate</th></tr></thead>
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(submissions)}"><td colspan="5" class="cf-empty-state"><i class="bi bi-inbox"></i>No student submissions yet.</td></tr>
+                    <tr th:each="sub : ${submissions}">
+                        <td><div class="fw-bold" th:text="${sub.student.rollNumber}"></div><small th:text="${sub.student.user.fullName}"></small></td>
+                        <td>
+                            <div class="small" th:text="${sub.submissionText}"></div>
+                            <a th:if="${sub.filePath != null}" th:href="@{/files/submission/{id}(id=${sub.id})}" class="btn btn-sm btn-outline-secondary mt-1">
+                                <i class="bi bi-download me-1"></i><span th:text="${sub.fileName}">File</span>
+                            </a>
+                        </td>
+                        <td class="small" th:text="${#temporals.format(sub.submittedAt, 'dd MMM yyyy HH:mm')}"></td>
+                        <td><span class="badge cf-badge-soft-primary" th:text="${sub.status}"></span></td>
+                        <td>
+                            <form th:action="@{/teacher/assignments/submissions/{sid}/evaluate(sid=${sub.id})}" method="post" class="d-flex gap-2 align-items-center">
+                                <input type="number" step="0.5" min="0" th:max="${assignment.maxMarks}" name="marksObtained"
+                                       th:value="${sub.marksObtained != null ? sub.marksObtained : 0}" class="form-control form-control-sm" style="width:80px;" required>
+                                <input type="text" name="feedback" th:value="${sub.feedback}" class="form-control form-control-sm" placeholder="Feedback...">
+                                <button type="submit" class="btn btn-sm btn-primary">Save</button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </th:block>
+</div>
+</body>
+</html>

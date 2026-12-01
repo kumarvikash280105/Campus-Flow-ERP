@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My Assignments')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: layout('My Assignments & Submissions', ~{::content})}">
+    <th:block th:fragment="content">
+        <div th:if="${#lists.isEmpty(assignmentsList)}" class="cf-card cf-empty-state">
+            <i class="bi bi-file-earmark-text"></i>No assignments posted for your section yet.
+        </div>
+
+        <div class="row g-3">
+            <div class="col-12" th:each="a : ${assignmentsList}" th:with="sub=${submissionMap[a.id]}">
+                <div class="cf-card p-4">
+                    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+                        <div>
+                            <span class="badge cf-badge-soft-primary me-2" th:text="${a.subject.code}"></span>
+                            <span class="fw-bold fs-6" th:text="${a.title}"></span>
+                            <div class="small text-muted mt-1">
+                                Faculty: <span th:text="${a.teacher.user.fullName}"></span> •
+                                Due: <span th:text="${#temporals.format(a.dueDate, 'dd MMM yyyy HH:mm')}"></span> •
+                                Max Marks: <span th:text="${a.maxMarks}"></span>
+                            </div>
+                        </div>
+                        <div class="d-flex gap-2 align-items-center">
+                            <a th:if="${a.attachmentPath != null}" th:href="@{/files/assignment/{id}(id=${a.id})}" class="btn btn-sm btn-outline-secondary">
+                                <i class="bi bi-download me-1"></i>Assignment File
+                            </a>
+                            <span class="badge" th:classappend="${sub == null} ? 'cf-badge-soft-warning' : (${sub.status.name() == 'EVALUATED'} ? 'cf-badge-soft-success' : 'cf-badge-soft-info')"
+                                  th:text="${sub == null ? 'PENDING' : sub.status}"></span>
+                        </div>
+                    </div>
+                    <p class="small text-secondary mb-3" th:text="${a.description}"></p>
+
+                    <div th:if="${sub != null and sub.status.name() == 'EVALUATED'}" class="alert alert-success py-2 small mb-0">
+                        <strong>Evaluated:</strong> Score <span th:text="${sub.marksObtained + ' / ' + a.maxMarks}"></span>
+                        <span th:if="${sub.feedback != null and !sub.feedback.isBlank()}" th:text="' • Feedback: ' + ${sub.feedback}"></span>
+                    </div>
+
+                    <form th:if="${sub == null or sub.status.name() != 'EVALUATED'}"
+                          th:action="@{/student/assignments/{id}/submit(id=${a.id})}" method="post" enctype="multipart/form-data"
+                          class="row g-2 align-items-center border-top pt-3">
+                        <div class="col-md-5"><input type="text" name="submissionText" th:value="${sub != null ? sub.submissionText : ''}" class="form-control form-control-sm" placeholder="Submission notes / remarks..."></div>
+                        <div class="col-md-5"><input type="file" name="file" class="form-control form-control-sm"></div>
+                        <div class="col-md-2"><button type="submit" class="btn btn-sm btn-primary w-100" th:text="${sub == null ? 'Submit' : 'Resubmit'}"></button></div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </th:block>
+</div>
+</body>
+</html>

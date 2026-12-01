@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Faculty Mappings')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: layout('Faculty Subject Assignments', ~{::content})}">
+    <th:block th:fragment="content">
+        <div class="cf-page-banner d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3">
+            <div class="d-flex align-items-center gap-3">
+                <div class="cf-page-banner-icon"><i class="bi bi-diagram-3-fill"></i></div>
+                <div>
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                        <h2 class="h4 fw-bold mb-0">Faculty Subject Assignments</h2>
+                        <span class="cf-hero-pill" th:text="${#lists.size(mappings) + ' Active Mappings'}">0 Active Mappings</span>
+                    </div>
+                    <p class="mb-0 small opacity-75">Link faculty members to their course subjects and single-section semester cohorts.</p>
+                </div>
+            </div>
+            <div>
+                <button type="button" class="btn cf-btn-glass px-3 py-2" data-bs-toggle="modal" data-bs-target="#mappingModal">
+                    <i class="bi bi-plus-circle me-1"></i> Assign Teacher
+                </button>
+            </div>
+        </div>
+
+        <div class="cf-card">
+            <div class="cf-card-header">
+                <h2 class="h6 mb-0 fw-bold"><i class="bi bi-person-workspace me-2 text-primary"></i>Active Faculty Assignments</h2>
+                <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#mappingModal">
+                    <i class="bi bi-plus-lg me-1"></i>Assign Teacher
+                </button>
+            </div>
+            <div class="table-responsive">
+                <table class="table cf-table mb-0">
+                    <thead>
+                    <tr>
+                        <th>Teacher</th>
+                        <th>Subject</th>
+                        <th>Class / Section</th>
+                        <th>Year</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(mappings)}">
+                        <td colspan="5" class="cf-empty-state"><i class="bi bi-diagram-3"></i>No active assignments.</td>
+                    </tr>
+                    <tr th:each="m : ${mappings}">
+                        <td>
+                            <div class="fw-semibold" th:text="${m.teacher.user.fullName}"></div>
+                            <small class="text-muted" th:text="${m.teacher.employeeId}"></small>
+                        </td>
+                        <td>
+                            <span class="fw-bold text-primary" th:text="${m.subject.code}"></span>
+                            <div class="small text-muted" th:text="${m.subject.name}"></div>
+                        </td>
+                        <td th:text="${m.section.semester.course.code + ' ' + m.section.semester.name + ' (Sec ' + m.section.name + ')'}"></td>
+                        <td><span class="badge cf-badge-soft-info" th:text="${m.academicYear}"></span></td>
+                        <td class="text-end">
+                            <form th:action="@{/admin/assignments-mapping/{id}/remove(id=${m.id})}" method="post" class="d-inline" data-confirm="Remove this faculty assignment?">
+                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Remove Assignment"><i class="bi bi-x-lg"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Assign Teacher Modal Popup -->
+        <div class="modal fade cf-modal-modern" id="mappingModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <div>
+                            <h5 class="modal-title fw-bold mb-0"><i class="bi bi-diagram-3 me-2"></i>Assign Teacher to Subject</h5>
+                            <small class="opacity-75">Bind faculty to a specific subject &amp; section for the academic year</small>
+                        </div>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <form th:action="@{/admin/assignments-mapping/assign}" method="post">
+                        <div class="modal-body">
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Teacher *</label>
+                                <select name="teacherId" class="form-select" required>
+                                    <option value="">-- Choose Teacher --</option>
+                                    <option th:each="t : ${teachers}" th:value="${t.id}" th:text="${t.user.fullName + ' (' + t.employeeId + ')'}"></option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Filter by Course / Semester</label>
+                                <select id="mapSemFilter" class="form-select" onchange="filterSubjectsAndSectionsBySemester(this.value, 'mapSubjSelect', 'mapSecSelect', '-- Choose --')">
+                                    <option value="">All Semesters</option>
+                                    <option th:each="s : ${semesters}" th:value="${s.id}" th:text="${s.course.code + ' - ' + s.name}"></option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Subject *</label>
+                                <select name="subjectId" id="mapSubjSelect" class="form-select" required>
+                                    <option value="">-- Choose Subject --</option>
+                                    <option th:each="sub : ${subjects}" th:value="${sub.id}" th:text="${sub.code + ' - ' + sub.name}"></option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Section *</label>
+                                <select name="sectionId" id="mapSecSelect" class="form-select" required>
+                                    <option value="">-- Choose Section --</option>
+                                    <option th:each="sec : ${sections}" th:value="${sec.id}"
+                                            th:text="${sec.semester.course.code + ' ' + sec.semester.name + ' - Sec ' + sec.name}"></option>
+                                </select>
+                            </div>
+                            <div class="mb-0">
+                                <label class="form-label small fw-semibold">Academic Year</label>
+                                <input type="text" name="academicYear" class="form-control" value="2026-2027" required>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                            <button type="submit" class="btn btn-primary px-4"><i class="bi bi-check2-circle me-1"></i>Assign Teacher</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </th:block>
+</div>
+</body>
+</html>

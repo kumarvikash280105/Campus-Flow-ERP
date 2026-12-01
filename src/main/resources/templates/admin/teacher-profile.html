@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Teacher Profile')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: layout('Teacher Profile & Workload', ~{::content})}">
+    <th:block th:fragment="content">
+        <div class="d-flex justify-content-between mb-3">
+            <a th:href="@{/admin/teachers}" class="btn btn-sm btn-light"><i class="bi bi-arrow-left me-1"></i>Back</a>
+            <div class="d-flex gap-2">
+                <a th:href="@{/admin/teachers/{id}/id-card(id=${teacher.id})}" class="btn btn-sm btn-info text-white">
+                    <i class="bi bi-person-badge me-1"></i>Download ID Card
+                </a>
+                <button type="button" class="btn btn-sm btn-primary"
+                        th:data-id="${teacher.id}" th:data-fullname="${teacher.user.fullName}" th:data-username="${teacher.user.username}"
+                        th:data-email="${teacher.user.email}" th:data-empid="${teacher.employeeId}" th:data-deptid="${teacher.department.id}"
+                        th:data-designation="${teacher.designation}" th:data-qualification="${teacher.qualification}"
+                        th:data-specialization="${teacher.specialization}" th:data-phone="${teacher.phone}"
+                        th:data-hours="${teacher.maxWeeklyHours}" th:data-gender="${teacher.gender}"
+                        th:data-joining="${teacher.joiningDate}" th:data-address="${teacher.address}"
+                        onclick="openTeacherEditModal(this)">
+                    <i class="bi bi-pencil me-1"></i>Edit Teacher
+                </button>
+                <form th:action="@{/admin/teachers/{id}/delete(id=${teacher.id})}" method="post" class="d-inline"
+                      data-confirm="Permanently delete this teacher and their registered login ID?">
+                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash me-1"></i>Delete Teacher</button>
+                </form>
+            </div>
+        </div>
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="cf-card p-4">
+                    <h4 class="fw-bold mb-1" th:text="${teacher.user.fullName}"></h4>
+                    <div class="text-primary fw-semibold small mb-2" th:text="${teacher.employeeId + ' • ' + teacher.designation}"></div>
+                    <span class="badge cf-badge-soft-success" th:text="${teacher.status}"></span>
+                    <hr>
+                    <p class="small mb-1"><strong>Department:</strong> <span th:text="${teacher.department.name}"></span></p>
+                    <p class="small mb-1"><strong>Qualification:</strong> <span th:text="${teacher.qualification != null ? teacher.qualification : '-'}"></span></p>
+                    <p class="small mb-1"><strong>Specialization:</strong> <span th:text="${teacher.specialization != null ? teacher.specialization : '-'}"></span></p>
+                    <p class="small mb-1"><strong>Email:</strong> <span th:text="${teacher.user.email}"></span></p>
+                    <p class="small mb-1"><strong>Phone:</strong> <span th:text="${teacher.phone != null ? teacher.phone : '-'}"></span></p>
+                    <p class="small mb-0"><strong>Max Weekly Hours:</strong> <span th:text="${teacher.maxWeeklyHours}"></span> hrs</p>
+                </div>
+            </div>
+            <div class="col-lg-8">
+                <div class="cf-card">
+                    <div class="cf-card-header"><h2 class="h6 mb-0 fw-bold">Assigned Subjects & Sections</h2></div>
+                    <div class="table-responsive">
+                        <table class="table cf-table mb-0">
+                            <thead><tr><th>Subject</th><th>Course / Semester</th><th>Section</th><th>Credits</th></tr></thead>
+                            <tbody>
+                            <tr th:if="${#lists.isEmpty(assignedMappings)}"><td colspan="4" class="text-center text-muted py-3">No subjects assigned yet.</td></tr>
+                            <tr th:each="m : ${assignedMappings}">
+                                <td class="fw-semibold" th:text="${m.subject.code + ' - ' + m.subject.name}"></td>
+                                <td th:text="${m.section.semester.course.code + ' • ' + m.section.semester.name}"></td>
+                                <td><span class="badge cf-badge-soft-primary" th:text="'Sec ' + ${m.section.name}"></span></td>
+                                <td th:text="${m.subject.credits}"></td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <th:block th:replace="~{fragments/edit-modals :: teacherEditModal}"/>
+    </th:block>
+</div>
+</body>
+</html>

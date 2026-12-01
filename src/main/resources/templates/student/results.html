@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My Results')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: layout('My Examination Results', ~{::content})}">
+    <th:block th:fragment="content">
+        <div th:if="${#maps.isEmpty(groupedResults)}" class="cf-card cf-empty-state">
+            <i class="bi bi-award"></i>
+            No published examination results available yet.
+        </div>
+
+        <div class="cf-card mb-4" th:each="entry : ${groupedResults}">
+            <div class="cf-card-header">
+                <div>
+                    <h2 class="h6 mb-0 fw-bold" th:text="${entry.key.name}"></h2>
+                    <small class="text-muted" th:text="${entry.key.examType.label + ' • ' + entry.key.academicYear}"></small>
+                </div>
+                <a th:href="@{/student/results/{examId}/pdf(examId=${entry.key.id})}" class="btn btn-sm btn-primary">
+                    <i class="bi bi-file-earmark-pdf me-1"></i> Download Marksheet PDF
+                </a>
+            </div>
+            <div class="table-responsive">
+                <table class="table cf-table mb-0">
+                    <thead><tr><th>Code</th><th>Subject</th><th>Internal</th><th>Practical</th><th>Assignment</th><th>Exam</th><th>Total</th><th>%</th><th>Grade</th><th>Status</th></tr></thead>
+                    <tbody>
+                    <tr th:each="m : ${entry.value}">
+                        <td class="fw-bold text-primary" th:text="${m.subject.code}"></td>
+                        <td th:text="${m.subject.name}"></td>
+                        <td th:text="${m.internalMarks}"></td>
+                        <td th:text="${m.practicalMarks}"></td>
+                        <td th:text="${m.assignmentMarks}"></td>
+                        <td th:text="${m.examMarks}"></td>
+                        <td class="fw-bold" th:text="${m.totalMarks + '/' + m.maxTotalMarks}"></td>
+                        <td th:text="${m.percentage + '%'}"></td>
+                        <td><span class="badge cf-badge-soft-primary" th:text="${m.grade}"></span></td>
+                        <td><span class="badge" th:classappend="${m.resultStatus.name() == 'PASS'} ? 'cf-badge-soft-success' : 'cf-badge-soft-danger'" th:text="${m.resultStatus}"></span></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </th:block>
+</div>
+</body>
+</html>

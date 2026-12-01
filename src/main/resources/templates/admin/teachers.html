@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Teacher Management')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: layout('Teacher Management', ~{::content})}">
+    <th:block th:fragment="content">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <p class="text-muted mb-0 small">Manage faculty profiles, departments, designations, workload, and accounts.</p>
+            <a th:href="@{/admin/teachers/new}" class="btn btn-primary btn-sm"><i class="bi bi-person-plus me-1"></i> Add Teacher</a>
+        </div>
+
+        <div class="cf-card mb-3 p-3">
+            <form th:action="@{/admin/teachers}" method="get" class="row g-2 align-items-end">
+                <div class="col-md-5"><input type="text" name="keyword" th:value="${keyword}" class="form-control form-control-sm" placeholder="Search name, employee ID, email..."></div>
+                <div class="col-md-4">
+                    <select name="departmentId" class="form-select form-select-sm">
+                        <option value="">All Departments</option>
+                        <option th:each="d : ${departments}" th:value="${d.id}" th:text="${d.name}" th:selected="${departmentId == d.id}"></option>
+                    </select>
+                </div>
+                <div class="col-md-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-sm btn-primary flex-fill">Filter</button>
+                    <a th:href="@{/admin/teachers}" class="btn btn-sm btn-light">Reset</a>
+                </div>
+            </form>
+        </div>
+
+        <div class="cf-card">
+            <div class="table-responsive">
+                <table class="table cf-table mb-0">
+                    <thead><tr><th>Faculty</th><th>Emp ID</th><th>Department</th><th>Designation</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+                    <tbody>
+                    <tr th:if="${teachersPage.empty}"><td colspan="6" class="cf-empty-state"><i class="bi bi-person-workspace"></i>No teachers found.</td></tr>
+                    <tr th:each="t : ${teachersPage.content}">
+                        <td>
+                            <div class="fw-semibold" th:text="${t.user.fullName}"></div>
+                            <small class="text-muted" th:text="${t.user.email}"></small>
+                        </td>
+                        <td class="fw-bold text-primary">
+                            <div th:text="${t.employeeId}"></div>
+                            <div class="small fw-normal text-secondary">ID: <code th:text="${t.user.username}"></code></div>
+                        </td>
+                        <td th:text="${t.department.name}"></td>
+                        <td>
+                            <div th:text="${t.designation}"></div>
+                            <small class="text-muted" th:text="${t.qualification}"></small>
+                        </td>
+                        <td>
+                            <span class="badge" th:classappend="${t.status.name() == 'ACTIVE'} ? 'cf-badge-soft-success' : 'cf-badge-soft-secondary'" th:text="${t.status}"></span>
+                            <span th:if="${t.user.passwordSetupRequired}" class="badge cf-badge-soft-warning d-block mt-1">1st Login Pwd Pending</span>
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <a th:href="@{/admin/teachers/{id}(id=${t.id})}" class="btn btn-sm btn-light" title="Profile"><i class="bi bi-eye"></i></a>
+                            <a th:href="@{/admin/teachers/{id}/id-card(id=${t.id})}" class="btn btn-sm btn-outline-info" title="Download ID Card"><i class="bi bi-person-badge"></i></a>
+                            <button type="button" class="btn btn-sm btn-light" title="Edit in Popup"
+                                    th:data-id="${t.id}" th:data-fullname="${t.user.fullName}" th:data-username="${t.user.username}"
+                                    th:data-email="${t.user.email}" th:data-empid="${t.employeeId}" th:data-deptid="${t.department.id}"
+                                    th:data-designation="${t.designation}" th:data-qualification="${t.qualification}"
+                                    th:data-specialization="${t.specialization}" th:data-phone="${t.phone}"
+                                    th:data-hours="${t.maxWeeklyHours}" th:data-gender="${t.gender}"
+                                    th:data-joining="${t.joiningDate}" th:data-address="${t.address}"
+                                    onclick="openTeacherEditModal(this)"><i class="bi bi-pencil"></i></button>
+                            <form th:action="@{/admin/teachers/{id}/toggle(id=${t.id})}" method="post" class="d-inline" data-confirm="Toggle this teacher account status?">
+                                <button type="submit" class="btn btn-sm btn-outline-warning" title="Activate/Deactivate"><i class="bi bi-power"></i></button>
+                            </form>
+                            <form th:action="@{/admin/teachers/{id}/delete(id=${t.id})}" method="post" class="d-inline"
+                                  data-confirm="Permanently delete this teacher and their registered login ID?">
+                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete Teacher & ID"><i class="bi bi-trash"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <th:block th:replace="~{fragments/edit-modals :: teacherEditModal}"/>
+    </th:block>
+</div>
+</body>
+</html>

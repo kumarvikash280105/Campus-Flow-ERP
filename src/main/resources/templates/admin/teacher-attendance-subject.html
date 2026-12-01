@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Teacher Subject Attendance Log')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: layout('Teacher Subject Date-Wise Log', ~{::content})}">
+    <th:block th:fragment="content">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0 small">
+                    <li class="breadcrumb-item"><a th:href="@{/admin/teacher-attendance}">Teacher Attendance</a></li>
+                    <li class="breadcrumb-item"><a th:href="@{/admin/teacher-attendance/teacher/{id}(id=${teacher.id})}" th:text="${teacher.user.fullName}">Teacher</a></li>
+                    <li class="breadcrumb-item active" th:text="${subject.code + ' - ' + subject.name}">Subject</li>
+                </ol>
+            </nav>
+            <a th:href="@{/admin/teacher-attendance/teacher/{id}(id=${teacher.id})}" class="btn btn-sm btn-light"><i class="bi bi-arrow-left me-1"></i>Back to Teacher</a>
+        </div>
+
+        <div class="cf-card">
+            <div class="cf-card-header">
+                <h2 class="h6 mb-0 fw-bold">
+                    <span th:text="${subject.code + ' - ' + subject.name}"></span>
+                    <span class="text-muted fw-normal small ms-1" th:text="'(Taught by ' + ${teacher.user.fullName} + ')'"></span>
+                </h2>
+            </div>
+            <div class="table-responsive">
+                <table class="table cf-table mb-0">
+                    <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Day</th>
+                        <th>Roll No</th>
+                        <th>Student</th>
+                        <th>Section</th>
+                        <th>Status</th>
+                        <th>Remarks</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(records)}">
+                        <td colspan="7" class="cf-empty-state"><i class="bi bi-calendar-x"></i>No attendance dates found.</td>
+                    </tr>
+                    <tr th:each="r : ${records}">
+                        <td class="fw-semibold" th:text="${r.attendanceDate}"></td>
+                        <td class="small text-muted" th:text="${r.attendanceDate.dayOfWeek}"></td>
+                        <td class="fw-bold text-primary" th:text="${r.student.rollNumber}"></td>
+                        <td th:text="${r.student.user.fullName}"></td>
+                        <td th:text="'Sec ' + ${r.section.name}"></td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${r.status.name() == 'PRESENT'} ? 'cf-badge-soft-success' : 'cf-badge-soft-danger'"
+                                  th:text="${r.status}"></span>
+                        </td>
+                        <td class="small text-muted" th:text="${r.remarks != null ? r.remarks : '-'}"></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </th:block>
+</div>
+</body>
+</html>

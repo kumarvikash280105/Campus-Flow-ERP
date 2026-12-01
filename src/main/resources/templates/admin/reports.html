@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Reports & Analytics')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: layout('Enterprise Reports & Export', ~{::content})}">
+    <th:block th:fragment="content">
+        <div class="cf-card mb-3 p-3">
+            <form th:action="@{/admin/reports}" method="get" class="row g-2 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold">Report Type</label>
+                    <select name="type" class="form-select form-select-sm">
+                        <option value="students" th:selected="${selectedType == 'students'}">Student Report</option>
+                        <option value="teachers" th:selected="${selectedType == 'teachers'}">Teacher Report</option>
+                        <option value="departments" th:selected="${selectedType == 'departments'}">Department Report</option>
+                        <option value="attendance" th:selected="${selectedType == 'attendance'}">Attendance Report</option>
+                        <option value="exams" th:selected="${selectedType == 'exams'}">Examination Report</option>
+                        <option value="results" th:selected="${selectedType == 'results'}">Result Report</option>
+                        <option value="subject-performance" th:selected="${selectedType == 'subject-performance'}">Subject Performance Report</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold">Department</label>
+                    <select name="departmentId" class="form-select form-select-sm">
+                        <option value="">All Departments</option>
+                        <option th:each="d : ${departments}" th:value="${d.id}" th:text="${d.name}" th:selected="${departmentId == d.id}"></option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold">Search Keyword</label>
+                    <input type="text" name="keyword" th:value="${keyword}" class="form-control form-control-sm" placeholder="Filter rows...">
+                </div>
+                <div class="col-md-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-sm btn-primary flex-fill">Generate</button>
+                    <a th:href="@{/admin/reports/export(type=${selectedType},format='xlsx',departmentId=${departmentId},keyword=${keyword})}" class="btn btn-sm btn-success" title="Export Excel">
+                        <i class="bi bi-file-earmark-excel"></i> Excel
+                    </a>
+                    <a th:href="@{/admin/reports/export(type=${selectedType},format='pdf',departmentId=${departmentId},keyword=${keyword})}" class="btn btn-sm btn-danger" title="Export PDF">
+                        <i class="bi bi-file-earmark-pdf"></i> PDF
+                    </a>
+                </div>
+            </form>
+        </div>
+
+        <div class="cf-card">
+            <div class="cf-card-header">
+                <h2 class="h6 mb-0 fw-bold" th:text="${report.title}">Report</h2>
+                <span class="badge cf-badge-soft-primary" th:text="${#lists.size(report.rows) + ' Records'}"></span>
+            </div>
+            <div class="table-responsive">
+                <table class="table cf-table mb-0">
+                    <thead>
+                    <tr>
+                        <th th:each="h : ${report.headers}" th:text="${h}">Header</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(report.rows)}">
+                        <td th:colspan="${#lists.size(report.headers)}" class="cf-empty-state"><i class="bi bi-table"></i>No records match this report criteria.</td>
+                    </tr>
+                    <tr th:each="row : ${report.rows}">
+                        <td th:each="cell : ${row}" th:text="${cell}">Val</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </th:block>
+</div>
+</body>
+</html>

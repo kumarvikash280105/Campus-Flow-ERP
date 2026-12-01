@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Reusable Admin Edit Student Popup Modal -->
+<th:block th:fragment="studentEditModal">
+    <div class="modal fade cf-modal-modern" id="studentEditModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div>
+                        <h5 class="modal-title fw-bold mb-0"><i class="bi bi-pencil-square me-2"></i>Edit Student Details</h5>
+                        <small class="opacity-75">Update identity, academic placement, and 10-digit Indian contact details</small>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form th:action="@{/admin/students/save}" method="post" enctype="multipart/form-data">
+                    <div class="modal-body">
+                        <input type="hidden" name="id" id="esId">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">Full Name *</label>
+                                <input type="text" name="fullName" id="esFullName" class="form-control" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">Login ID</label>
+                                <input type="text" name="username" id="esUsername" class="form-control" readonly>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">Email *</label>
+                                <input type="email" name="email" id="esEmail" class="form-control" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">Registration Number *</label>
+                                <input type="text" name="registrationNumber" id="esRegNo" class="form-control" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">Roll Number *</label>
+                                <input type="text" name="rollNumber" id="esRollNo" class="form-control" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">Academic Year *</label>
+                                <input type="text" name="academicYear" id="esAcademicYear" class="form-control" required>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label small fw-semibold">Department *</label>
+                                <select name="departmentId" id="esDept" class="form-select" required
+                                        onchange="onAcademicScopeChange('DEPARTMENT', {deptId:'esDept', courseId:'esCourse', semId:'esSem', secId:'esSec', requireParent:true, defaultLabel:'-- Select --', courseLabel: c => c.code + ' - ' + c.name})">
+                                    <option value="">-- Select --</option>
+                                    <option th:each="d : ${departments}" th:value="${d.id}" th:text="${d.name}"></option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">Course *</label>
+                                <select name="courseId" id="esCourse" class="form-select" required
+                                        onchange="onAcademicScopeChange('COURSE', {deptId:'esDept', courseId:'esCourse', semId:'esSem', secId:'esSec', requireParent:true, defaultLabel:'-- Select --'})">
+                                    <option value="">-- Select --</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label small fw-semibold">Semester *</label>
+                                <select name="semesterId" id="esSem" class="form-select" required
+                                        onchange="onAcademicScopeChange('SEMESTER', {semId:'esSem', secId:'esSec', requireParent:true, autoSelectSingleSection:true, defaultLabel:'-- Select --'})">
+                                    <option value="">-- Select --</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label small fw-semibold">Section *</label>
+                                <select name="sectionId" id="esSec" class="form-select" required>
+                                    <option value="">-- Select --</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">Phone (10-digit Indian)</label>
+                                <input type="tel" name="phone" id="esPhone" class="form-control"
+                                       maxlength="10" minlength="10" pattern="[6-9][0-9]{9}"
+                                       inputmode="numeric" data-indian-phone="true" placeholder="e.g. 9876543210">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">Guardian Name</label>
+                                <input type="text" name="guardianName" id="esGuardianName" class="form-control">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">Guardian Phone (10-digit Indian)</label>
+                                <input type="tel" name="guardianPhone" id="esGuardianPhone" class="form-control"
+                                       maxlength="10" minlength="10" pattern="[6-9][0-9]{9}"
+                                       inputmode="numeric" data-indian-phone="true" placeholder="e.g. 9876543210">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">Gender</label>
+                                <select name="gender" id="esGender" class="form-select">
+                                    <option value="">--</option>
+                                    <option value="Male">Male</option>
+                                    <option value="Female">Female</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">Date of Birth</label>
+                                <input type="date" name="dateOfBirth" id="esDob" class="form-control">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">New Password (Optional)</label>
+                                <input type="password" name="password" id="esPassword" class="form-control" placeholder="Leave blank to keep">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Address</label>
+                                <input type="text" name="address" id="esAddress" class="form-control">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label small fw-semibold">City</label>
+                                <input type="text" name="city" id="esCity" class="form-control">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label small fw-semibold">State</label>
+                                <input type="text" name="state" id="esState" class="form-control">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-semibold">Profile Picture (Optional)</label>
+                                <input type="file" name="profilePicture" class="form-control" accept="image/*">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary px-4"><i class="bi bi-check2-circle me-1"></i>Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</th:block>
+
+<!-- Reusable Admin Edit Teacher Popup Modal -->
+<th:block th:fragment="teacherEditModal">
+    <div class="modal fade cf-modal-modern" id="teacherEditModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div>
+                        <h5 class="modal-title fw-bold mb-0"><i class="bi bi-pencil-square me-2"></i>Edit Teacher Profile</h5>
+                        <small class="opacity-75">Update faculty department, designation, workload hours, and contact</small>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form th:action="@{/admin/teachers/save}" method="post">
+                    <div class="modal-body">
+                        <input type="hidden" name="id" id="etId">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">Full Name *</label>
+                                <input type="text" name="fullName" id="etFullName" class="form-control" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">Login ID</label>
+                                <input type="text" name="username" id="etUsername" class="form-control" readonly>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">Email *</label>
+                                <input type="email" name="email" id="etEmail" class="form-control" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">Employee ID *</label>
+                                <input type="text" name="employeeId" id="etEmpId" class="form-control" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">Department *</label>
+                                <select name="departmentId" id="etDept" class="form-select" required>
+                                    <option value="">-- Select --</option>
+                                    <option th:each="d : ${departments}" th:value="${d.id}" th:text="${d.name}"></option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">Designation *</label>
+                                <input type="text" name="designation" id="etDesig" class="form-control" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">Qualification</label>
+                                <input type="text" name="qualification" id="etQual" class="form-control">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">Specialization</label>
+                                <input type="text" name="specialization" id="etSpec" class="form-control">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">Phone (10-digit Indian)</label>
+                                <input type="tel" name="phone" id="etPhone" class="form-control"
+                                       maxlength="10" minlength="10" pattern="[6-9][0-9]{9}"
+                                       inputmode="numeric" data-indian-phone="true" placeholder="e.g. 9876543210">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label small fw-semibold">Max Weekly Hours</label>
+                                <input type="number" name="maxWeeklyHours" id="etHours" class="form-control" min="1">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label small fw-semibold">Gender</label>
+                                <select name="gender" id="etGender" class="form-select">
+                                    <option value="">--</option>
+                                    <option value="Male">Male</option>
+                                    <option value="Female">Female</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label small fw-semibold">Joining Date</label>
+                                <input type="date" name="joiningDate" id="etJoin" class="form-control">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label small fw-semibold">New Password (Optional)</label>
+                                <input type="password" name="password" id="etPassword" class="form-control" placeholder="Leave blank to keep">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-semibold">Address</label>
+                                <input type="text" name="address" id="etAddress" class="form-control">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary px-4"><i class="bi bi-check2-circle me-1"></i>Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</th:block>
+
+</body>
+</html>

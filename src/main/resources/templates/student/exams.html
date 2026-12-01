@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Examination Date Sheet')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: layout('Examination Date Sheet', ~{::content})}">
+    <th:block th:fragment="content">
+        <div th:if="${#lists.isEmpty(exams)}" class="cf-card cf-empty-state">
+            <i class="bi bi-calendar-event"></i>
+            No published examination schedules available yet.
+        </div>
+        <div class="cf-card mb-4" th:each="ex : ${exams}">
+            <div class="cf-card-header">
+                <div>
+                    <h2 class="h6 mb-0 fw-bold" th:text="${ex.name}"></h2>
+                    <small class="text-muted" th:text="${ex.examType.label + ' • ' + ex.startDate + ' to ' + ex.endDate}"></small>
+                </div>
+                <span class="badge cf-badge-soft-primary" th:text="${ex.status}"></span>
+            </div>
+            <div class="table-responsive">
+                <table class="table cf-table mb-0">
+                    <thead><tr><th>Date</th><th>Time</th><th>Subject</th><th>Room</th><th>Max / Pass</th></tr></thead>
+                    <tbody>
+                    <tr th:each="sch : ${schedulesByExam[ex.id]}">
+                        <td class="fw-bold text-primary" th:text="${sch.examDate}"></td>
+                        <td th:text="${sch.startTime + ' - ' + sch.endTime}"></td>
+                        <td th:text="${sch.subject.code + ' - ' + sch.subject.name}"></td>
+                        <td><span class="badge cf-badge-soft-info" th:text="${sch.roomNumber}"></span></td>
+                        <td th:text="${sch.maxMarks + ' / ' + sch.passingMarks}"></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </th:block>
+</div>
+</body>
+</html>

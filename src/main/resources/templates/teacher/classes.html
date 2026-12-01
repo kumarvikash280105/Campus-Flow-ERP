@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My Classes')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: layout('My Assigned Classes', ~{::content})}">
+    <th:block th:fragment="content">
+        <div class="row g-3">
+            <div th:if="${#lists.isEmpty(sections)}" class="col-12">
+                <div class="cf-card cf-empty-state"><i class="bi bi-easel"></i>No classes assigned yet.</div>
+            </div>
+            <div class="col-md-4" th:each="sec : ${sections}">
+                <div class="cf-card p-4">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <span class="badge cf-badge-soft-primary" th:text="${sec.semester.course.code}"></span>
+                        <span class="badge cf-badge-soft-success" th:text="'Section ' + ${sec.name}"></span>
+                    </div>
+                    <h5 class="fw-bold mb-1" th:text="${sec.semester.course.name}"></h5>
+                    <p class="text-muted small mb-3" th:text="${sec.semester.name}"></p>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="small fw-semibold"><i class="bi bi-people me-1"></i><span th:text="${studentCounts[sec.id]}">0</span> Students</span>
+                        <a th:href="@{/teacher/students(sectionId=${sec.id})}" class="btn btn-sm btn-outline-primary">View Students</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </th:block>
+</div>
+</body>
+</html>

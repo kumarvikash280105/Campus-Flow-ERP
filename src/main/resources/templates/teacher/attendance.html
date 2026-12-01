@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Mark Attendance')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: layout('Class Attendance Management', ~{::content})}">
+    <th:block th:fragment="content">
+        <div class="cf-card mb-4 p-3">
+            <form th:action="@{/teacher/attendance}" method="get" class="row g-3 align-items-end">
+                <div class="col-md-5">
+                    <label class="form-label small fw-semibold">Assigned Subject & Section *</label>
+                    <select name="mappingId" class="form-select" required>
+                        <option value="">-- Select Class & Subject --</option>
+                        <option th:each="a : ${assignments}" th:value="${a.id}"
+                                th:text="${a.subject.code + ' - ' + a.subject.name + ' (' + a.section.semester.course.code + ' ' + a.section.semester.name + ' Sec ' + a.section.name + ')'}"
+                                th:selected="${selectedMappingId == a.id}"></option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small fw-semibold">Attendance Date *</label>
+                    <input type="date" name="date" th:value="${selectedDate}" class="form-control" required>
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-primary w-100">Load Attendance Sheet</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="cf-card" th:if="${selectedMapping != null}">
+            <div class="cf-card-header">
+                <h2 class="h6 mb-0 fw-bold">
+                    <span th:text="${selectedMapping.subject.code + ' - ' + selectedMapping.subject.name}"></span>
+                    <span class="text-muted fw-normal small ms-2" th:text="'(' + ${selectedDate} + ')'"></span>
+                </h2>
+                <div class="btn-group btn-group-sm">
+                    <button type="button" class="btn btn-outline-success" onclick="markAll('PRESENT')">All Present</button>
+                    <button type="button" class="btn btn-outline-danger" onclick="markAll('ABSENT')">All Absent</button>
+                </div>
+            </div>
+            <form th:action="@{/teacher/attendance/submit}" method="post">
+                <input type="hidden" name="mappingId" th:value="${selectedMapping.id}">
+                <input type="hidden" name="attendanceDate" th:value="${selectedDate}">
+                <div class="table-responsive">
+                    <table class="table cf-table mb-0">
+                        <thead><tr><th>Roll No</th><th>Student Name</th><th>Status</th><th>Remarks</th></tr></thead>
+                        <tbody>
+                        <tr th:if="${#lists.isEmpty(students)}"><td colspan="4" class="text-center text-muted py-4">No students enrolled in this section.</td></tr>
+                        <tr th:each="s : ${students}" th:with="rec=${existingMap[s.id]}">
+                            <td class="fw-bold text-primary" th:text="${s.rollNumber}"></td>
+                            <td class="fw-semibold" th:text="${s.user.fullName}"></td>
+                            <td>
+                                <div class="btn-group btn-group-sm" role="group">
+                                    <input type="radio" class="btn-check att-radio-present" th:name="'status_' + ${s.id}" th:id="'p_' + ${s.id}" value="PRESENT"
+                                           th:checked="${rec == null or rec.status.name() == 'PRESENT'}">
+                                    <label class="btn btn-outline-success" th:for="'p_' + ${s.id}">Present</label>
+
+                                    <input type="radio" class="btn-check att-radio-absent" th:name="'status_' + ${s.id}" th:id="'a_' + ${s.id}" value="ABSENT"
+                                           th:checked="${rec != null and rec.status.name() == 'ABSENT'}">
+                                    <label class="btn btn-outline-danger" th:for="'a_' + ${s.id}">Absent</label>
+                                </div>
+                            </td>
+                            <td>
+                                <input type="text" th:name="'remarks_' + ${s.id}" th:value="${rec != null ? rec.remarks : ''}"
+                                       class="form-control form-control-sm" placeholder="Optional note">
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="p-3 border-top text-end" th:if="${!#lists.isEmpty(students)}">
+                    <button type="submit" class="btn btn-primary px-4"><i class="bi bi-check2-circle me-1"></i> Submit Attendance</button>
+                </div>
+            </form>
+        </div>
+        <script>
+            function markAll(status) {
+                const selector = status === 'PRESENT' ? '.att-radio-present' : '.att-radio-absent';
+                document.querySelectorAll(selector).forEach(r => r.checked = true);
+            }
+        </script>
+    </th:block>
+</div>
+</body>
+</html>

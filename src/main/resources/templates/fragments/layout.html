@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="_csrf" th:if="${_csrf != null}" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:if="${_csrf != null}" th:content="${_csrf.headerName}"/>
+    <title th:text="${title != null ? title + ' | CampusFlow ERP' : 'CampusFlow ERP'}">CampusFlow ERP</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link th:href="@{/css/campusflow.css}" rel="stylesheet">
+</head>
+
+<body>
+<div th:fragment="layout(pageTitle, content)" class="cf-wrapper">
+    <div id="cfSidebarBackdrop" class="cf-sidebar-backdrop"></div>
+
+    <!-- Sidebar -->
+    <aside id="cfSidebar" class="cf-sidebar">
+        <a th:href="@{/dashboard}" class="cf-brand">
+            <div class="cf-brand-icon"><i class="bi bi-mortarboard-fill"></i></div>
+            <div>
+                <div class="cf-brand-text">Campus<span>Flow</span></div>
+                <div class="cf-brand-sub"><span class="cf-brand-dot"></span> College ERP</div>
+            </div>
+        </a>
+
+        <nav id="cfSidebarNav" class="cf-sidebar-nav">
+            <!-- ADMIN NAVIGATION -->
+            <div sec:authorize="hasRole('ADMIN')">
+                <div class="cf-nav-section">Overview</div>
+                <a th:href="@{/admin/dashboard}" class="cf-nav-link"
+                   th:classappend="${activeMenu == 'dashboard'} ? 'active'">
+                    <i class="bi bi-speedometer2"></i> <span>Dashboard</span>
+                </a>
+                <div class="cf-nav-section">People & Accounts</div>
+                <a th:href="@{/admin/students}" class="cf-nav-link"
+                   th:classappend="${activeMenu == 'students'} ? 'active'">
+                    <i class="bi bi-people"></i> <span>Students</span>
+                </a>
+                <a th:href="@{/admin/teachers}" class="cf-nav-link"
+                   th:classappend="${activeMenu == 'teachers'} ? 'active'">
+                    <i class="bi bi-person-workspace"></i> <span>Teachers</span>
+                </a>
+                <a th:href="@{/admin/employees}" class="cf-nav-link"
+                   th:classappend="${activeMenu == 'employees'} ? 'active'">
+                    <i class="bi bi-person-badge"></i> <span>Employees</span>
+                </a>
+                <a th:href="@{/admin/users}" class="cf-nav-link"
+                   th:classappend="${activeMenu == 'users'} ? 'active'">
+                    <i class="bi bi-person-gear"></i> <span>User Accounts</span>
+                </a>
+                <div class="cf-nav-section">Academics</div>
+                <a th:href="@{/admin/departments}" class="cf-nav-link"
+                   th:classappend="${activeMenu == 'departments'} ? 'active'">
+                    <i class="bi bi-building"></i> <span>Departments</span>
+                </a>
+                <a th:href="@{/admin/courses}" class="cf-nav-link"
+                   th:classappend="${activeMenu == 'courses'} ? 'active'">
+                    <i class="bi bi-journal-bookmark"></i> <span>Courses & Sections</span>
+                </a>
+                <a th:href="@{/admin/subjects}" class="cf-nav-link"
+                   th:classappend="${activeMenu == 'subjects'} ? 'active'">
+                    <i class="bi bi-book"></i> <span>Subjects</span>
+                </a>
+                <a th:href="@{/admin/assignments-mapping}" class="cf-nav-link"
+                   th:classappend="${activeMenu == 'mappings'} ? 'active'">
+                    <i class="bi bi-diagram-3"></i> <span>Faculty Mapping</span>
+                </a>
+                <a th:href="@{/admin/timetable}" class="cf-nav-link"
+                   th:classappend="${activeMenu == 'timetable'} ? 'active'">
+                    <i class="bi bi-calendar-week"></i> <span>Timetable</span>
+                </a>
+                <a th:href="@{/admin/attendance}" class="cf-nav-link"
+                   th:classappend="${activeMenu == 'attendance'} ? 'active'">
+                    <i class="bi bi-check2-square"></i> <span>Student Attendance</span>
+                </a>
+                <a th:href="@{/admin/teacher-attendance}" class="cf-nav-link"
+                   th:classappend="${activeMenu == 'teacher-attendance'} ? 'active'">
+                    <i class="bi bi-person-check"></i> <span>Teacher Attendance</span>
+                </a>
+                <div class="cf-nav-section">Examinations</div>
+                <a th:href="@{/admin/exams}" class="cf-nav-link"
+                   th:classappend="${activeMenu == 'exams'} ? 'active'">
+                    <i class="bi bi-calendar-event"></i> <span>Examinations</span>
+                </a>
+                <a th:href="@{/admin/marks}" class="cf-nav-link"
+                   th:classappend="${activeMenu == 'marks'} ? 'active'">
+                    <i class="bi bi-award"></i> <span>Marks & Results</span>
+                </a>
+                <div class="cf-nav-section">Content & Notices</div>
+                <a th:href="@{/admin/materials}" class="cf-nav-link"
+                   th:classappend="${activeMenu == 'materials'} ? 'active'">
+                    <i class="bi bi-folder2-open"></i> <span>Study Materials</span>
+                </a>
+                <a th:href="@{/admin/notices}" class="cf-nav-link"
+                   th:classappend="${activeMenu == 'notices'} ? 'active'">
+                    <i class="bi bi-megaphone"></i> <span>Notices</span>
+                </a>
+                <div class="cf-nav-section">Reports & Audit</div>
+                <a th:href="@{/admin/reports}" class="cf-nav-link"
+                   th:classappend="${activeMenu == 'reports'} ? 'active'">
+                    <i class="bi bi-file-earmark-bar-graph"></i> <span>Reports & Exports</span>
+                </a>
+                <a th:href="@{/admin/activity-logs}" class="cf-nav-link"
+                   th:classappend="${activeMenu == 'logs'} ? 'active'">
+                    <i class="bi bi-activity"></i> <span>Activity Logs</span>
+                </a>
+            </div>
+
+            <!-- TEACHER NAVIGATION -->
+            <div sec:authorize="hasRole('TEACHER')">
+                <div class="cf-nav-section">Faculty Portal</div>
+                <a th:href="@{/teacher/dashboard}" class="cf-nav-link"
+                   th:classappend="${activeMenu == 'dashboard'} ? 'active'">
+                    <i class="bi bi-speedometer2"></i> <span>Dashboard</span>
+                </a>
+                <a th:href="@{/teacher/profile}" class="cf-nav-link"
+                   th:classappend="${activeMenu == 'profile'} ? 'active'">
+                    <i class="bi bi-person-circle"></i> <span>My Profile</span>
+                </a>
+                <a th:href="@{/teacher/id-card}" class="cf-nav-link">
+                    <i class="bi bi-person-badge"></i> <span>Download ID Card</span>
+                </a>
+                <a th:href="@{/teacher/subjects}" class="cf-nav-link"
+                   th:classappend="${activeMenu == 'subjects'} ? 'active'">
+                    <i class="bi bi-book"></i> <span>My Subjects</span>
+                </a>
+                <a th:href="@{/teacher/classes}" class="cf-nav-link"
+                   th:classappend="${activeMenu == 'classes'} ? 'active'">
+                    <i class="bi bi-easel"></i> <span>My Classes</span>
+                </a>
+                <a th:href="@{/teacher/students}" class="cf-nav-link"
+                   th:classappend="${activeMenu == 'students'} ? 'active'">
+                    <i class="bi bi-people"></i> <span>Student List</span>
+                </a>
+                <a th:href="@{/teacher/self-attendance}" class="cf-nav-link"
+                   th:classappend="${activeMenu == 'self-attendance'} ? 'active'">
+                    <i class="bi bi-person-check-fill"></i> <span>My Attendance</span>
+                </a>
+                <a th:href="@{/teacher/attendance}" class="cf-nav-link"
+                   th:classappend="${activeMenu == 'attendance'} ? 'active'">
+                    <i class="bi bi-check2-square"></i> <span>Class Attendance</span>
+                </a>
+                <a th:href="@{/teacher/timetable}" class="cf-nav-link"
+                   th:classappend="${activeMenu == 'timetable'} ? 'active'">
+                    <i class="bi bi-calendar-week"></i> <span>Timetable</span>
+                </a>
+                <a th:href="@{/teacher/marks}" class="cf-nav-link"
+                   th:classappend="${activeMenu == 'marks'} ? 'active'">
+                    <i class="bi bi-pencil-square"></i> <span>Marks Management</span>
+                </a>
+                <a th:href="@{/teacher/assignments}" class="cf-nav-link"
+                   th:classappend="${activeMenu == 'assignments'} ? 'active'">
+                    <i class="bi bi-journal-check"></i> <span>Assignments</span>
+                </a>
+                <a th:href="@{/teacher/materials}" class="cf-nav-link"
+                   th:classappend="${activeMenu == 'materials'} ? 'active'">
+                    <i class="bi bi-folder2-open"></i> <span>Study Materials</span>
+                </a>
+                <a th:href="@{/teacher/notices}" class="cf-nav-link"
+                   th:classappend="${activeMenu == 'notices'} ? 'active'">
+                    <i class="bi bi-megaphone"></i> <span>Notices</span>
+                </a>
+            </div>
+
+            <!-- STUDENT NAVIGATION -->
+            <div sec:authorize="hasRole('STUDENT')">
+                <div class="cf-nav-section">Student Portal</div>
+                <a th:href="@{/student/dashboard}" class="cf-nav-link"
+                   th:classappend="${activeMenu == 'dashboard'} ? 'active'">
+                    <i class="bi bi-speedometer2"></i> <span>Dashboard</span>
+                </a>
+                <a th:href="@{/student/profile}" class="cf-nav-link"
+                   th:classappend="${activeMenu == 'profile'} ? 'active'">
+                    <i class="bi bi-person-circle"></i> <span>My Profile</span>
+                </a>
+                <a th:href="@{/student/id-card}" class="cf-nav-link">
+                    <i class="bi bi-person-badge"></i> <span>Download ID Card</span>
+                </a>
+                <a th:href="@{/student/subjects}" class="cf-nav-link"
+                   th:classappend="${activeMenu == 'subjects'} ? 'active'">
+                    <i class="bi bi-book"></i> <span>My Subjects</span>
+                </a>
+                <a th:href="@{/student/materials}" class="cf-nav-link"
+                   th:classappend="${activeMenu == 'materials'} ? 'active'">
+                    <i class="bi bi-folder2-open"></i> <span>Study Materials</span>
+                </a>
+                <a th:href="@{/student/assignments}" class="cf-nav-link"
+                   th:classappend="${activeMenu == 'assignments'} ? 'active'">
+                    <i class="bi bi-file-earmark-text"></i> <span>Assignments</span>
+                </a>
+                <a th:href="@{/student/attendance}" class="cf-nav-link"
+                   th:classappend="${activeMenu == 'attendance'} ? 'active'">
+                    <i class="bi bi-check2-square"></i> <span>Attendance</span>
+                </a>
+                <a th:href="@{/student/timetable}" class="cf-nav-link"
+                   th:classappend="${activeMenu == 'timetable'} ? 'active'">
+                    <i class="bi bi-calendar-week"></i> <span>Timetable</span>
+                </a>
+                <a th:href="@{/student/exams}" class="cf-nav-link"
+                   th:classappend="${activeMenu == 'exams'} ? 'active'">
+                    <i class="bi bi-calendar-event"></i> <span>Exam Date Sheet</span>
+                </a>
+                <a th:href="@{/student/results}" class="cf-nav-link"
+                   th:classappend="${activeMenu == 'results'} ? 'active'">
+                    <i class="bi bi-award"></i> <span>Results & Marksheet</span>
+                </a>
+                <a th:href="@{/student/notices}" class="cf-nav-link"
+                   th:classappend="${activeMenu == 'notices'} ? 'active'">
+                    <i class="bi bi-megaphone"></i> <span>Notices</span>
+                </a>
+            </div>
+
+            <!-- SHARED ACCOUNT NAVIGATION -->
+            <div class="cf-nav-section">Account & Alerts</div>
+            <a th:href="@{/notifications}" class="cf-nav-link"
+               th:classappend="${activeMenu == 'notifications'} ? 'active'">
+                <i class="bi bi-bell"></i> <span>Notifications</span>
+                <span th:if="${unreadNotificationCount != null and unreadNotificationCount > 0}"
+                      class="badge bg-primary rounded-pill ms-auto"
+                      th:text="${unreadNotificationCount}">0</span>
+            </a>
+            <a th:href="@{/change-password}" class="cf-nav-link"
+               th:classappend="${activeMenu == 'settings'} ? 'active'">
+                <i class="bi bi-shield-lock"></i> <span>Security & Password</span>
+            </a>
+        </nav>
+
+        <div class="cf-sidebar-footer">
+            <div class="cf-sidebar-user d-flex align-items-center justify-content-between gap-2 text-light small" th:if="${currentUser != null}">
+                <div class="d-flex align-items-center gap-2 min-w-0">
+                    <div class="cf-avatar bg-primary text-white position-relative">
+                        <span th:text="${#strings.substring(currentUser.fullName, 0, 1).toUpperCase()}">U</span>
+                    </div>
+                    <div class="text-truncate">
+                        <div class="fw-semibold text-truncate" th:text="${currentUser.fullName}">User</div>
+                        <div class="text-info opacity-75 text-truncate" style="font-size: 0.7rem;" th:text="${currentUser.role.displayName}">Role</div>
+                    </div>
+                </div>
+                <form th:action="@{/logout}" method="post" class="flex-shrink-0">
+                    <button type="submit" class="cf-sidebar-logout" title="Sign Out" aria-label="Sign Out">
+                        <i class="bi bi-box-arrow-right"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </aside>
+    <script>
+        (function () {
+            var nav = document.getElementById('cfSidebarNav');
+            if (!nav) return;
+            try {
+                var saved = sessionStorage.getItem('cfSidebarScrollTop');
+                if (saved !== null) {
+                    nav.scrollTop = parseInt(saved, 10) || 0;
+                }
+            } catch (e) {}
+        })();
+    </script>
+
+    <!-- Main Content Area -->
+    <div class="cf-main">
+        <header class="cf-topbar">
+            <div class="d-flex align-items-center gap-3">
+                <button id="cfSidebarToggle" class="btn btn-light btn-sm d-lg-none" type="button" aria-label="Toggle menu">
+                    <i class="bi bi-list fs-5"></i>
+                </button>
+                <div class="d-flex align-items-center gap-2">
+                    <h1 class="h5 mb-0 fw-bold" th:text="${pageTitle}">Dashboard</h1>
+                    <span th:if="${currentUser != null}" class="badge cf-badge-soft-primary d-none d-md-inline-flex"
+                          th:text="${currentUser.role.displayName}">Role</span>
+                </div>
+            </div>
+
+            <div class="d-flex align-items-center gap-2">
+                <!-- Notification Bell Dropdown -->
+                <div class="dropdown">
+                    <button class="btn btn-light position-relative rounded-circle p-2" type="button"
+                            data-bs-toggle="dropdown" aria-expanded="false" aria-label="Notifications">
+                        <i class="bi bi-bell fs-5 text-secondary"></i>
+                        <span id="cfNotifBadge"
+                              th:classappend="${unreadNotificationCount == null or unreadNotificationCount == 0} ? 'd-none'"
+                              class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                              style="font-size: 0.65rem;"
+                              th:text="${unreadNotificationCount}">0</span>
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-end shadow border-0 p-0" style="width: 340px; max-width: 92vw;">
+                        <div class="d-flex align-items-center justify-content-between px-3 py-2 border-bottom">
+                            <span class="fw-semibold small">Notifications</span>
+                            <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none"
+                                    onclick="markAllNotificationsRead()">Mark all read</button>
+                        </div>
+                        <div style="max-height: 300px; overflow-y: auto;">
+                            <div th:if="${recentNotifications == null or #lists.isEmpty(recentNotifications)}"
+                                 class="p-4 text-center text-muted small">
+                                No notifications yet.
+                            </div>
+                            <a th:each="n : ${recentNotifications}"
+                               th:href="@{/notifications}"
+                               class="dropdown-item py-2 px-3 border-bottom text-wrap"
+                               th:classappend="${!n.read} ? 'cf-notif-unread bg-light'">
+                                <div class="d-flex justify-content-between align-items-start gap-2">
+                                    <span class="fw-semibold small" th:text="${n.title}">Title</span>
+                                    <span class="badge cf-badge-soft-primary" style="font-size: 0.65rem;" th:text="${n.type}">INFO</span>
+                                </div>
+                                <div class="text-muted small mt-1" th:text="${n.message}">Message</div>
+                            </a>
+                        </div>
+                        <div class="p-2 text-center bg-light">
+                            <a th:href="@{/notifications}" class="small fw-semibold text-decoration-none">View all notifications</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- User Profile Dropdown -->
+                <div class="dropdown" th:if="${currentUser != null}">
+                    <button class="btn btn-light d-flex align-items-center gap-2 rounded-pill px-2 py-1"
+                            type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <div class="cf-avatar" th:text="${#strings.substring(currentUser.fullName, 0, 1).toUpperCase()}">U</div>
+                        <span class="d-none d-md-inline small fw-semibold" th:text="${currentUser.fullName}">User</span>
+                        <i class="bi bi-chevron-down small text-muted"></i>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow border-0">
+                        <li class="px-3 py-2 border-bottom">
+                            <div class="fw-semibold small" th:text="${currentUser.fullName}">User</div>
+                            <div class="text-muted" style="font-size: 0.75rem;" th:text="${currentUser.email}">email</div>
+                        </li>
+                        <li>
+                            <a class="dropdown-item py-2" th:href="@{/change-password}">
+                                <i class="bi bi-key me-2 text-muted"></i> Change Password
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item py-2" th:href="@{/notifications}">
+                                <i class="bi bi-bell me-2 text-muted"></i> Notifications
+                            </a>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <form th:action="@{/logout}" method="post">
+                                <button type="submit" class="dropdown-item py-2 text-danger">
+                                    <i class="bi bi-box-arrow-right me-2"></i> Sign Out
+                                </button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+
+        <main class="cf-content">
+            <!-- Inline Alerts -->
+            <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                <span th:text="${errorMessage}">Error</span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="bi bi-check-circle-fill me-2"></i>
+                <span th:text="${successMessage}">Success</span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+
+            <th:block th:replace="${content}"/>
+        </main>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1080;">
+        <div th:if="${toastSuccess}" class="toast align-items-center text-bg-success border-0" role="alert">
+            <div class="d-flex">
+                <div class="toast-body"><i class="bi bi-check-circle me-2"></i><span th:text="${toastSuccess}">Saved</span></div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+            </div>
+        </div>
+        <div th:if="${toastError}" class="toast align-items-center text-bg-danger border-0" role="alert">
+            <div class="d-flex">
+                <div class="toast-body"><i class="bi bi-exclamation-circle me-2"></i><span th:text="${toastError}">Failed</span></div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reusable Confirmation Modal -->
+    <div class="modal fade" id="cfConfirmModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Confirm Action</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="cfConfirmMessage">Are you sure?</div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-danger" id="cfConfirmOkBtn">Confirm</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <script th:src="@{/js/campusflow.js}"></script>
+</div>
+</body>
+</html>

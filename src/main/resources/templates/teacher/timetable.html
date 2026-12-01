@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My Timetable')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: layout('My Teaching Timetable', ~{::content})}">
+    <th:block th:fragment="content">
+        <div class="cf-card">
+            <div class="table-responsive">
+                <table class="table cf-table mb-0">
+                    <thead><tr><th>Day</th><th>Time Slot</th><th>Subject</th><th>Class & Section</th><th>Room</th></tr></thead>
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(entries)}"><td colspan="5" class="cf-empty-state"><i class="bi bi-calendar-week"></i>No classes scheduled in your timetable.</td></tr>
+                    <tr th:each="e : ${entries}">
+                        <td class="fw-bold text-primary" th:text="${e.dayOfWeek}"></td>
+                        <td th:text="${e.startTime + ' - ' + e.endTime}"></td>
+                        <td><span class="fw-semibold" th:text="${e.subject.code}"></span> - <span th:text="${e.subject.name}"></span></td>
+                        <td th:text="${e.course.code + ' ' + e.semester.name + ' (Sec ' + e.section.name + ')'}"></td>
+                        <td><span class="badge cf-badge-soft-info" th:text="${e.roomNumber}"></span></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </th:block>
+</div>
+</body>
+</html>

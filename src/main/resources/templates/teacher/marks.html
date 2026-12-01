@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Marks Management')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: layout('Marks Entry & Submission', ~{::content})}">
+    <th:block th:fragment="content">
+        <div class="cf-card mb-4 p-3">
+            <form th:action="@{/teacher/marks}" method="get" class="row g-3 align-items-end">
+                <div class="col-md-5">
+                    <label class="form-label small fw-semibold">Assigned Subject & Section *</label>
+                    <select name="mappingId" class="form-select" required>
+                        <option value="">-- Select Class & Subject --</option>
+                        <option th:each="a : ${assignments}" th:value="${a.id}"
+                                th:text="${a.subject.code + ' - ' + a.subject.name + ' (Sec ' + a.section.name + ')'}"
+                                th:selected="${selectedMappingId == a.id}"></option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small fw-semibold">Examination *</label>
+                    <select name="examId" class="form-select" required>
+                        <option value="">-- Select Examination --</option>
+                        <option th:each="e : ${exams}" th:value="${e.id}"
+                                th:text="${e.name + ' (' + e.course.code + ' ' + e.semester.name + ')'}"
+                                th:selected="${selectedExamId == e.id}"></option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-primary w-100">Load Marks Sheet</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="cf-card" th:if="${selectedMapping != null and selectedExam != null}">
+            <div class="cf-card-header">
+                <div>
+                    <h2 class="h6 mb-0 fw-bold" th:text="${selectedExam.name + ' • ' + selectedMapping.subject.code + ' - ' + selectedMapping.subject.name}"></h2>
+                    <small class="text-muted">
+                        Max Limits: Internal=<span th:text="${selectedMapping.subject.maxInternalMarks}"></span>,
+                        Practical=<span th:text="${selectedMapping.subject.maxPracticalMarks}"></span>,
+                        Assignment=<span th:text="${selectedMapping.subject.maxAssignmentMarks}"></span>,
+                        Exam=<span th:text="${selectedMapping.subject.maxExamMarks}"></span>
+                    </small>
+                </div>
+            </div>
+            <form th:action="@{/teacher/marks/save}" method="post">
+                <input type="hidden" name="mappingId" th:value="${selectedMapping.id}">
+                <input type="hidden" name="examId" th:value="${selectedExam.id}">
+                <div class="table-responsive">
+                    <table class="table cf-table mb-0">
+                        <thead><tr><th>Roll No</th><th>Student</th><th>Internal</th><th>Practical</th><th>Assign.</th><th>Exam</th><th>Total / %</th><th>Status</th></tr></thead>
+                        <tbody>
+                        <tr th:each="s : ${students}" th:with="m=${existingMap[s.id]}, locked=${m != null and (m.approvalStatus.name() == 'APPROVED' or m.approvalStatus.name() == 'PUBLISHED')}">
+                            <td class="fw-bold text-primary" th:text="${s.rollNumber}"></td>
+                            <td th:text="${s.user.fullName}"></td>
+                            <td><input type="number" step="0.5" min="0" th:max="${selectedMapping.subject.maxInternalMarks}" th:name="'internal_' + ${s.id}" th:value="${m != null ? m.internalMarks : 0}" th:readonly="${locked}" class="form-control form-control-sm" style="width:78px;"></td>
+                            <td><input type="number" step="0.5" min="0" th:max="${selectedMapping.subject.maxPracticalMarks}" th:name="'practical_' + ${s.id}" th:value="${m != null ? m.practicalMarks : 0}" th:readonly="${locked}" class="form-control form-control-sm" style="width:78px;"></td>
+                            <td><input type="number" step="0.5" min="0" th:max="${selectedMapping.subject.maxAssignmentMarks}" th:name="'assignment_' + ${s.id}" th:value="${m != null ? m.assignmentMarks : 0}" th:readonly="${locked}" class="form-control form-control-sm" style="width:78px;"></td>
+                            <td><input type="number" step="0.5" min="0" th:max="${selectedMapping.subject.maxExamMarks}" th:name="'exam_' + ${s.id}" th:value="${m != null ? m.examMarks : 0}" th:readonly="${locked}" class="form-control form-control-sm" style="width:78px;"></td>
+                            <td class="fw-semibold" th:text="${m != null ? m.totalMarks + ' (' + m.percentage + '% / ' + m.grade + ')' : '-'}"></td>
+                            <td><span class="badge cf-badge-soft-primary" th:text="${m != null ? m.approvalStatus : 'NEW'}"></span></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="p-3 border-top d-flex justify-content-end gap-2">
+                    <button type="submit" name="submitForApproval" value="false" class="btn btn-outline-primary">Save Draft</button>
+                    <button type="submit" name="submitForApproval" value="true" class="btn btn-primary">Submit Marks for Approval</button>
+                </div>
+            </form>
+        </div>
+    </th:block>
+</div>
+</body>
+</html>

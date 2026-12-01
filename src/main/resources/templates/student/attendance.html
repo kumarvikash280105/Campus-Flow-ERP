@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My Attendance')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: layout('My Attendance Report', ~{::content})}">
+    <th:block th:fragment="content">
+        <div th:if="${lowAttendanceWarning}" class="alert alert-warning d-flex align-items-center gap-2 mb-4">
+            <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+            <div>
+                <strong>Attendance Warning:</strong> Your overall attendance (<span th:text="${overallPercentage}"></span>%) is below the required minimum of <span th:text="${minimumPercentage}"></span>%.
+            </div>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-sm-6 col-xl-3"><div class="cf-kpi-card"><div class="cf-kpi-label">Total Classes</div><div class="cf-kpi-value" th:text="${totalClasses}">0</div></div></div>
+            <div class="col-sm-6 col-xl-3"><div class="cf-kpi-card"><div class="cf-kpi-label">Present</div><div class="cf-kpi-value text-success" th:text="${presentClasses}">0</div></div></div>
+            <div class="col-sm-6 col-xl-3"><div class="cf-kpi-card"><div class="cf-kpi-label">Absent</div><div class="cf-kpi-value text-danger" th:text="${absentClasses}">0</div></div></div>
+            <div class="col-sm-6 col-xl-3"><div class="cf-kpi-card"><div class="cf-kpi-label">Attendance %</div><div class="cf-kpi-value"><span th:text="${overallPercentage}">0</span>%</div></div></div>
+        </div>
+
+        <div class="cf-card mb-4">
+            <div class="cf-card-header">
+                <h2 class="h6 mb-0 fw-bold">Subject-wise Attendance Breakdown</h2>
+                <span class="small text-muted">Click any subject to inspect Present / Absent dates</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table cf-table mb-0">
+                    <thead><tr><th>Code</th><th>Subject</th><th>Total</th><th>Present</th><th>Absent</th><th>Percentage</th><th>Status</th></tr></thead>
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(subjectSummaries)}"><td colspan="7" class="cf-empty-state"><i class="bi bi-check2-square"></i>No attendance marked yet.</td></tr>
+                    <tr th:each="sub : ${subjectSummaries}"
+                        style="cursor: pointer;"
+                        th:classappend="${selectedSubjectId == sub.subjectId} ? 'table-primary'"
+                        th:data-href="@{/student/attendance(subjectId=${sub.subjectId})}"
+                        onclick="window.location.href=this.dataset.href">
+                        <td class="fw-bold text-primary" th:text="${sub.subjectCode}"></td>
+                        <td class="fw-semibold" th:text="${sub.subjectName}"></td>
+                        <td th:text="${sub.totalClasses}"></td>
+                        <td class="text-success fw-semibold" th:text="${sub.presentClasses}"></td>
+                        <td class="text-danger" th:text="${sub.absentClasses}"></td>
+                        <td class="fw-bold" th:text="${sub.percentage + '%'}"></td>
+                        <td>
+                            <span class="badge" th:classappend="${sub.belowThreshold} ? 'cf-badge-soft-danger' : 'cf-badge-soft-success'"
+                                  th:text="${sub.belowThreshold ? 'Below Threshold' : 'Satisfactory'}"></span>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="cf-card">
+            <div class="cf-card-header">
+                <h2 class="h6 mb-0 fw-bold"
+                    th:text="${selectedSubject != null ? (selectedSubject.code + ' - ' + selectedSubject.name + ' Date-Wise Log') : 'All Subjects Date-Wise Attendance Log'}">
+                    Date-Wise Log
+                </h2>
+                <a th:if="${selectedSubject != null}" th:href="@{/student/attendance}" class="btn btn-sm btn-light">Show All Subjects</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table cf-table mb-0">
+                    <thead><tr><th>Date</th><th>Subject</th><th>Status</th><th>Remarks</th></tr></thead>
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(recentRecords)}"><td colspan="4" class="cf-empty-state"><i class="bi bi-calendar-x"></i>No attendance dates recorded.</td></tr>
+                    <tr th:each="r : ${recentRecords}">
+                        <td th:text="${r.attendanceDate}"></td>
+                        <td th:text="${r.subject.code + ' - ' + r.subject.name}"></td>
+                        <td><span class="badge" th:classappend="${r.status.name() == 'PRESENT'} ? 'cf-badge-soft-success' : 'cf-badge-soft-danger'" th:text="${r.status}"></span></td>
+                        <td class="text-muted small" th:text="${r.remarks != null ? r.remarks : '-'}"></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </th:block>
+</div>
+</body>
+</html>

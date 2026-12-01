@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Campus Notices')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: layout('Notices & Announcements', ~{::content})}">
+    <th:block th:fragment="content">
+        <div th:if="${#lists.isEmpty(notices)}" class="cf-card cf-empty-state">
+            <i class="bi bi-megaphone"></i>No active notices at this time.
+        </div>
+        <div class="row g-3">
+            <div class="col-12" th:each="n : ${notices}">
+                <div class="cf-card p-4">
+                    <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                        <div>
+                            <span class="badge cf-badge-soft-primary me-2" th:text="${n.category}"></span>
+                            <span class="fw-bold fs-6" th:text="${n.title}"></span>
+                        </div>
+                        <small class="text-muted" th:text="${n.publishDate}"></small>
+                    </div>
+                    <p class="mb-2 text-secondary" th:text="${n.content}"></p>
+                    <a th:if="${n.attachmentPath != null}" th:href="@{/files/notice/{id}(id=${n.id})}" class="btn btn-sm btn-outline-primary">
+                        <i class="bi bi-paperclip me-1"></i>Download Attachment
+                    </a>
+                </div>
+            </div>
+        </div>
+    </th:block>
+</div>
+</body>
+</html>

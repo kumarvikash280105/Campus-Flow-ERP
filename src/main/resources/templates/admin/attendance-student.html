@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Student Subject Attendance')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: layout('Student Subject-Wise Attendance', ~{::content})}">
+    <th:block th:fragment="content">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0 small">
+                    <li class="breadcrumb-item"><a th:href="@{/admin/attendance}">Student Attendance Overview</a></li>
+                    <li class="breadcrumb-item active" th:text="${student.user.fullName + ' (' + student.rollNumber + ')'}">Student</li>
+                </ol>
+            </nav>
+            <a th:href="@{/admin/attendance}" class="btn btn-sm btn-light"><i class="bi bi-arrow-left me-1"></i>Back to Students</a>
+        </div>
+
+        <div class="cf-card mb-4">
+            <div class="cf-card-body d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+                <div>
+                    <h2 class="h5 fw-bold mb-1" th:text="${student.user.fullName}">Student Name</h2>
+                    <div class="small text-muted">
+                        Roll No: <strong class="text-primary" th:text="${student.rollNumber}"></strong>
+                        • Reg No: <strong th:text="${student.registrationNumber}"></strong>
+                        • <span th:text="${student.course.code + ' • ' + student.semester.name + ' (Sec ' + student.section.name + ')'}"></span>
+                    </div>
+                </div>
+                <div class="text-md-end">
+                    <div class="cf-kpi-label">Overall Attendance</div>
+                    <div class="cf-kpi-value"
+                         th:classappend="${overallPercentage < minimumPercentage} ? 'text-danger' : 'text-success'"
+                         th:text="${overallPercentage + '%'}">0%</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="cf-card">
+            <div class="cf-card-header">
+                <h2 class="h6 mb-0 fw-bold"><i class="bi bi-book me-2 text-primary"></i>Subject-Wise Attendance Percentage</h2>
+                <span class="small text-muted">Click any subject to view Present / Absent dates</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table cf-table mb-0">
+                    <thead>
+                    <tr>
+                        <th>Code</th>
+                        <th>Subject</th>
+                        <th>Total Classes</th>
+                        <th>Present</th>
+                        <th>Absent</th>
+                        <th style="min-width: 180px;">Percentage</th>
+                        <th>Status</th>
+                        <th class="text-end">Dates</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(subjectSummaries)}">
+                        <td colspan="8" class="cf-empty-state"><i class="bi bi-book"></i>No subjects or attendance records found for this student.</td>
+                    </tr>
+                    <tr th:each="sub : ${subjectSummaries}"
+                        style="cursor: pointer;"
+                        th:data-href="@{/admin/attendance/student/{sid}/subject/{subId}(sid=${student.id},subId=${sub.subjectId})}"
+                        onclick="window.location.href=this.dataset.href">
+                        <td class="fw-bold text-primary" th:text="${sub.subjectCode}"></td>
+                        <td class="fw-semibold" th:text="${sub.subjectName}"></td>
+                        <td th:text="${sub.totalClasses}">0</td>
+                        <td class="text-success fw-semibold" th:text="${sub.presentClasses}">0</td>
+                        <td class="text-danger" th:text="${sub.absentClasses}">0</td>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="progress flex-fill" style="height: 8px; border-radius: 999px;">
+                                    <div class="progress-bar"
+                                         th:classappend="${sub.totalClasses == 0} ? 'bg-secondary' : (${sub.belowThreshold} ? 'bg-danger' : 'bg-success')"
+                                         th:style="'width:' + ${sub.percentage} + '%'"></div>
+                                </div>
+                                <span class="fw-bold small" th:text="${sub.percentage + '%'}">0%</span>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${sub.totalClasses == 0} ? 'cf-badge-soft-secondary' : (${sub.belowThreshold} ? 'cf-badge-soft-danger' : 'cf-badge-soft-success')"
+                                  th:text="${sub.totalClasses == 0 ? 'No Classes Yet' : (sub.belowThreshold ? 'Below Threshold' : 'Satisfactory')}"></span>
+                        </td>
+                        <td class="text-end">
+                            <a th:href="@{/admin/attendance/student/{sid}/subject/{subId}(sid=${student.id},subId=${sub.subjectId})}"
+                               class="btn btn-sm btn-outline-primary"
+                               onclick="event.stopPropagation()">
+                                Date Log <i class="bi bi-calendar3 ms-1"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </th:block>
+</div>
+</body>
+</html>

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Class Timetable')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: layout('My Class Timetable', ~{::content})}">
+    <th:block th:fragment="content">
+        <div class="cf-card">
+            <div class="cf-card-header">
+                <h2 class="h6 mb-0 fw-bold" th:text="${student.course.code + ' • ' + student.semester.name + ' • Section ' + student.section.name}"></h2>
+            </div>
+            <div class="table-responsive">
+                <table class="table cf-table mb-0">
+                    <thead><tr><th>Day</th><th>Time</th><th>Subject</th><th>Faculty</th><th>Room</th></tr></thead>
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(entries)}"><td colspan="5" class="cf-empty-state"><i class="bi bi-calendar-week"></i>No timetable entries published for your section yet.</td></tr>
+                    <tr th:each="e : ${entries}">
+                        <td class="fw-bold text-primary" th:text="${e.dayOfWeek}"></td>
+                        <td th:text="${e.startTime + ' - ' + e.endTime}"></td>
+                        <td><span class="fw-semibold" th:text="${e.subject.code}"></span> - <span th:text="${e.subject.name}"></span></td>
+                        <td th:text="${e.teacher.user.fullName}"></td>
+                        <td><span class="badge cf-badge-soft-info" th:text="${e.roomNumber}"></span></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </th:block>
+</div>
+</body>
+</html>

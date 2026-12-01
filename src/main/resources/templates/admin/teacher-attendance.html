@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Teacher Attendance Overview')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: layout('Teacher Attendance Overview & Slot', ~{::content})}">
+    <th:block th:fragment="content">
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            <a th:href="@{/admin/attendance}" class="btn btn-sm btn-outline-primary"><i class="bi bi-people me-1"></i>Student Attendance Overview</a>
+            <a th:href="@{/admin/teacher-attendance}" class="btn btn-sm btn-primary"><i class="bi bi-person-check me-1"></i>Teacher Attendance Overview</a>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-md-3">
+                <div class="cf-kpi-card">
+                    <div class="cf-kpi-label">Present (<span th:text="${selectedDate}"></span>)</div>
+                    <div class="cf-kpi-value text-success mt-1" th:text="${presentCount}">0</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="cf-kpi-card">
+                    <div class="cf-kpi-label">Half Day</div>
+                    <div class="cf-kpi-value text-warning mt-1" th:text="${halfDayCount}">0</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="cf-kpi-card">
+                    <div class="cf-kpi-label">On Leave</div>
+                    <div class="cf-kpi-value text-info mt-1" th:text="${leaveCount}">0</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="cf-kpi-card">
+                    <div class="cf-kpi-label">Absent</div>
+                    <div class="cf-kpi-value text-danger mt-1" th:text="${absentCount}">0</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="cf-card mb-3 p-3">
+            <form th:action="@{/admin/teacher-attendance}" method="get" class="row g-2 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold">Search Teacher</label>
+                    <input type="text" name="keyword" th:value="${keyword}" class="form-control form-control-sm" placeholder="Name or Faculty ID...">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold">Date *</label>
+                    <input type="date" name="date" th:value="${selectedDate}"
+                           th:max="${#temporals.format(#temporals.createNow(), 'yyyy-MM-dd')}"
+                           class="form-control form-control-sm" required>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold">Department</label>
+                    <select name="departmentId" class="form-select form-select-sm">
+                        <option value="">All Departments</option>
+                        <option th:each="d : ${departments}" th:value="${d.id}" th:text="${d.name}" th:selected="${departmentId == d.id}"></option>
+                    </select>
+                </div>
+                <div class="col-md-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-sm btn-primary flex-fill">Filter / Load Date</button>
+                    <a th:href="@{/admin/teacher-attendance}" class="btn btn-sm btn-light">Today</a>
+                </div>
+            </form>
+        </div>
+
+        <!-- LEVEL 1: Teacher Attendance Percentage Overview (Click Teacher -> Date & Subject Breakdown) -->
+        <div class="cf-card mb-4">
+            <div class="cf-card-header">
+                <h2 class="h6 mb-0 fw-bold"><i class="bi bi-bar-chart-line me-2 text-primary"></i>Teacher-Wise Attendance Percentage</h2>
+                <span class="small text-muted">Click any teacher to inspect date-wise Present / Absent log & subjects</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table cf-table mb-0">
+                    <thead>
+                    <tr>
+                        <th>Faculty ID</th>
+                        <th>Teacher</th>
+                        <th>Department</th>
+                        <th>Total Days</th>
+                        <th>Present</th>
+                        <th>Half / Leave</th>
+                        <th>Absent</th>
+                        <th style="min-width: 170px;">Attendance %</th>
+                        <th th:text="'On ' + ${selectedDate}">Today</th>
+                        <th class="text-end">Details</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(teacherSummaries)}">
+                        <td colspan="10" class="cf-empty-state"><i class="bi bi-person-workspace"></i>No teachers found.</td>
+                    </tr>
+                    <tr th:each="ts : ${teacherSummaries}"
+                        style="cursor: pointer;"
+                        th:data-href="@{/admin/teacher-attendance/teacher/{id}(id=${ts.teacherId})}"
+                        onclick="window.location.href=this.dataset.href">
+                        <td class="fw-bold text-primary" th:text="${ts.employeeId}"></td>
+                        <td>
+                            <div class="fw-semibold" th:text="${ts.fullName}"></div>
+                            <small class="text-muted" th:text="${ts.designation}"></small>
+                        </td>
+                        <td th:text="${ts.departmentCode}"></td>
+                        <td th:text="${ts.totalDays}">0</td>
+                        <td class="text-success fw-semibold" th:text="${ts.presentDays}">0</td>
+                        <td class="text-warning" th:text="${ts.halfDays + ts.leaveDays}">0</td>
+                        <td class="text-danger" th:text="${ts.absentDays}">0</td>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="progress flex-fill" style="height: 8px; border-radius: 999px;">
+                                    <div class="progress-bar"
+                                         th:classappend="${ts.totalDays == 0} ? 'bg-secondary' : (${ts.percentage < 75.0} ? 'bg-danger' : 'bg-success')"
+                                         th:style="'width:' + ${ts.percentage} + '%'"></div>
+                                </div>
+                                <span class="badge"
+                                      th:classappend="${ts.totalDays == 0} ? 'cf-badge-soft-secondary' : (${ts.percentage < 75.0} ? 'cf-badge-soft-danger' : 'cf-badge-soft-success')"
+                                      th:text="${ts.percentage + '%'}">0%</span>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${ts.todayStatusLabel == 'Present'} ? 'cf-badge-soft-success' : (${ts.todayStatusLabel == 'Absent'} ? 'cf-badge-soft-danger' : (${ts.todayStatusLabel == 'Pending'} ? 'cf-badge-soft-secondary' : 'cf-badge-soft-warning'))"
+                                  th:text="${ts.todayStatusLabel}"></span>
+                        </td>
+                        <td class="text-end">
+                            <a th:href="@{/admin/teacher-attendance/teacher/{id}(id=${ts.teacherId})}"
+                               class="btn btn-sm btn-outline-primary"
+                               onclick="event.stopPropagation()">
+                                Dates & Subjects <i class="bi bi-chevron-right ms-1"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Admin Daily Faculty Attendance Marking Sheet -->
+        <div class="cf-card">
+            <div class="cf-card-header">
+                <h2 class="h6 mb-0 fw-bold">
+                    <i class="bi bi-calendar2-check text-primary me-2"></i>
+                    Mark / Update Faculty Attendance for <span th:text="${selectedDate}"></span>
+                </h2>
+                <button type="button" class="btn btn-sm btn-outline-success" onclick="markAllTeachersPresent()">Mark All Present</button>
+            </div>
+            <form th:action="@{/admin/teacher-attendance/submit}" method="post">
+                <input type="hidden" name="attendanceDate" th:value="${selectedDate}">
+                <input type="hidden" name="departmentId" th:value="${departmentId}">
+                <div class="table-responsive">
+                    <table class="table cf-table mb-0">
+                        <thead>
+                        <tr>
+                            <th>Faculty ID</th>
+                            <th>Teacher Name</th>
+                            <th>Department</th>
+                            <th>Source / Check-In</th>
+                            <th>Attendance Status</th>
+                            <th>Remarks</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${#lists.isEmpty(teachers)}">
+                            <td colspan="6" class="cf-empty-state"><i class="bi bi-person-workspace"></i>No active teachers found.</td>
+                        </tr>
+                        <tr th:each="t : ${teachers}" th:with="rec=${dailyMap[t.id]}">
+                            <td class="fw-bold text-primary" th:text="${t.employeeId}"></td>
+                            <td>
+                                <div class="fw-semibold" th:text="${t.user.fullName}"></div>
+                                <small class="text-muted" th:text="${t.designation}"></small>
+                            </td>
+                            <td th:text="${t.department.code}"></td>
+                            <td>
+                                <span th:if="${rec == null}" class="badge cf-badge-soft-secondary">Pending</span>
+                                <span th:if="${rec != null}" class="badge"
+                                      th:classappend="${rec.markedBySource == 'ADMIN'} ? 'cf-badge-soft-primary' : 'cf-badge-soft-info'"
+                                      th:text="${rec.markedBySource == 'ADMIN' ? 'Admin' : 'Self'}"></span>
+                                <div th:if="${rec != null and rec.checkInTime != null}" class="small text-muted mt-1"
+                                     th:text="${rec.checkInTime}"></div>
+                            </td>
+                            <td>
+                                <select th:name="'status_' + ${t.id}" class="form-select form-select-sm teacher-att-select" style="min-width: 130px;">
+                                    <option th:each="st : ${statuses}"
+                                            th:value="${st}"
+                                            th:text="${st.label}"
+                                            th:selected="${rec != null ? rec.status == st : st.name() == 'PRESENT'}"></option>
+                                </select>
+                            </td>
+                            <td>
+                                <input type="text" th:name="'remarks_' + ${t.id}"
+                                       th:value="${rec != null ? rec.remarks : ''}"
+                                       class="form-control form-control-sm" placeholder="Optional note">
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="p-3 border-top bg-light d-flex justify-content-end">
+                    <button type="submit" class="btn btn-primary px-4">
+                        <i class="bi bi-check2-circle me-1"></i> Save Teacher Attendance
+                    </button>
+                </div>
+            </form>
+        </div>
+        <script>
+            function markAllTeachersPresent() {
+                document.querySelectorAll('.teacher-att-select').forEach(sel => sel.value = 'PRESENT');
+            }
+        </script>
+    </th:block>
+</div>
+</body>
+</html>

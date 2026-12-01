@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My Profile')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: layout('My Student Profile', ~{::content})}">
+    <th:block th:fragment="content">
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="cf-card p-4 text-center">
+                    <img th:if="${student.user.profileImage != null}" th:src="@{'/uploads/' + ${student.user.profileImage}}"
+                         class="rounded-circle mb-3 object-fit-cover" style="width:96px;height:96px;" alt="Profile">
+                    <div th:if="${student.user.profileImage == null}" class="cf-avatar mx-auto mb-3" style="width:84px;height:84px;font-size:2rem;"
+                         th:text="${#strings.substring(student.user.fullName,0,1).toUpperCase()}">S</div>
+                    <h4 class="fw-bold mb-1" th:text="${student.user.fullName}"></h4>
+                    <div class="text-primary fw-semibold small mb-2" th:text="${student.rollNumber}"></div>
+                    <div class="text-muted small mb-3" th:text="'Reg: ' + ${student.registrationNumber}"></div>
+                    <div class="text-start small border-top pt-3">
+                        <p class="mb-1"><strong>Department:</strong> <span th:text="${student.department.name}"></span></p>
+                        <p class="mb-1"><strong>Course:</strong> <span th:text="${student.course.name}"></span></p>
+                        <p class="mb-1"><strong>Semester:</strong> <span th:text="${student.semester.name + ' (Sec ' + student.section.name + ')'}"></span></p>
+                        <p class="mb-3"><strong>Academic Year:</strong> <span th:text="${student.academicYear}"></span></p>
+                        <a th:href="@{/student/id-card}" class="btn btn-primary btn-sm w-100">
+                            <i class="bi bi-person-badge me-1"></i>Download My ID Card (PDF)
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-8">
+                <div class="cf-card">
+                    <div class="cf-card-header">
+                        <h2 class="h6 mb-0 fw-bold"><i class="bi bi-person-lines-fill me-2 text-primary"></i>Permitted Contact & Guardian Information</h2>
+                        <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#studentSelfEditModal">
+                            <i class="bi bi-pencil me-1"></i>Edit Contact Info
+                        </button>
+                    </div>
+                    <div class="cf-card-body row g-3 small">
+                        <div class="col-md-6"><strong>Phone:</strong> <span th:text="${student.phone != null ? student.phone : '-'}"></span></div>
+                        <div class="col-md-6"><strong>Alternate Phone:</strong> <span th:text="${student.alternatePhone != null ? student.alternatePhone : '-'}"></span></div>
+                        <div class="col-md-6"><strong>Guardian Name:</strong> <span th:text="${student.guardianName != null ? student.guardianName : '-'}"></span></div>
+                        <div class="col-md-6"><strong>Guardian Phone:</strong> <span th:text="${student.guardianPhone != null ? student.guardianPhone : '-'}"></span></div>
+                        <div class="col-12"><strong>Address:</strong> <span th:text="${student.address != null ? student.address : '-'}"></span></div>
+                        <div class="col-md-4"><strong>City:</strong> <span th:text="${student.city != null ? student.city : '-'}"></span></div>
+                        <div class="col-md-4"><strong>State:</strong> <span th:text="${student.state != null ? student.state : '-'}"></span></div>
+                        <div class="col-md-4"><strong>Pincode:</strong> <span th:text="${student.pincode != null ? student.pincode : '-'}"></span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Student Self Edit Popup Modal -->
+        <div class="modal fade cf-modal-modern" id="studentSelfEditModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-lg modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <div>
+                            <h5 class="modal-title fw-bold mb-0"><i class="bi bi-pencil-square me-2"></i>Edit Contact Information</h5>
+                            <small class="opacity-75">Phone numbers must be valid 10-digit Indian mobile numbers</small>
+                        </div>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <form th:action="@{/student/profile}" method="post" enctype="multipart/form-data">
+                        <div class="modal-body">
+                            <div class="row g-3">
+                                <div class="col-md-6"><label class="form-label small fw-semibold">Phone (10-digit Indian)</label><input type="tel" name="phone" th:value="${student.phone}" class="form-control" maxlength="10" minlength="10" pattern="[6-9][0-9]{9}" inputmode="numeric" data-indian-phone="true" placeholder="e.g. 9876543210"></div>
+                                <div class="col-md-6"><label class="form-label small fw-semibold">Alternate Phone (10-digit Indian)</label><input type="tel" name="alternatePhone" th:value="${student.alternatePhone}" class="form-control" maxlength="10" minlength="10" pattern="[6-9][0-9]{9}" inputmode="numeric" data-indian-phone="true" placeholder="e.g. 9876543210"></div>
+                                <div class="col-12"><label class="form-label small fw-semibold">Address</label><input type="text" name="address" th:value="${student.address}" class="form-control"></div>
+                                <div class="col-md-4"><label class="form-label small fw-semibold">City</label><input type="text" name="city" th:value="${student.city}" class="form-control"></div>
+                                <div class="col-md-4"><label class="form-label small fw-semibold">State</label><input type="text" name="state" th:value="${student.state}" class="form-control"></div>
+                                <div class="col-md-4"><label class="form-label small fw-semibold">Pincode</label><input type="text" name="pincode" th:value="${student.pincode}" class="form-control"></div>
+                                <div class="col-md-6"><label class="form-label small fw-semibold">Guardian Name</label><input type="text" name="guardianName" th:value="${student.guardianName}" class="form-control"></div>
+                                <div class="col-md-6"><label class="form-label small fw-semibold">Guardian Phone (10-digit Indian)</label><input type="tel" name="guardianPhone" th:value="${student.guardianPhone}" class="form-control" maxlength="10" minlength="10" pattern="[6-9][0-9]{9}" inputmode="numeric" data-indian-phone="true" placeholder="e.g. 9876543210"></div>
+                                <div class="col-12"><label class="form-label small fw-semibold">Update Profile Picture</label><input type="file" name="profilePicture" class="form-control" accept="image/*"></div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                            <button type="submit" class="btn btn-primary px-4"><i class="bi bi-check2-circle me-1"></i>Save Personal Info</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </th:block>
+</div>
+</body>
+</html>

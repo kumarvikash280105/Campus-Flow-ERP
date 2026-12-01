@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Attendance Overview')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: layout('Attendance Overview', ~{::content})}">
+    <th:block th:fragment="content">
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            <a th:href="@{/admin/attendance}" class="btn btn-sm btn-primary"><i class="bi bi-people me-1"></i>Student Attendance Overview</a>
+            <a th:href="@{/admin/teacher-attendance}" class="btn btn-sm btn-outline-primary"><i class="bi bi-person-check me-1"></i>Teacher Attendance Overview</a>
+        </div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-4 col-lg-3">
+                <div class="cf-kpi-card d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="cf-kpi-label">Overall Attendance Rate</div>
+                        <div class="cf-kpi-value mt-1"><span th:text="${globalRate}">0</span>%</div>
+                    </div>
+                    <div class="cf-kpi-icon cf-badge-soft-success"><i class="bi bi-graph-up-arrow"></i></div>
+                </div>
+            </div>
+            <div class="col-md-4 col-lg-3">
+                <div class="cf-kpi-card d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="cf-kpi-label">Students Listed</div>
+                        <div class="cf-kpi-value mt-1" th:text="${#lists.size(studentSummaries)}">0</div>
+                    </div>
+                    <div class="cf-kpi-icon cf-badge-soft-primary"><i class="bi bi-people-fill"></i></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="cf-card mb-3 p-3">
+            <form th:action="@{/admin/attendance}" method="get" class="row g-2 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold">Search Student</label>
+                    <input type="text" name="keyword" th:value="${keyword}" class="form-control form-control-sm" placeholder="Name, Roll No, Reg No...">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-semibold">Department</label>
+                    <select name="departmentId" id="attDeptSelect" class="form-select form-select-sm"
+                            onchange="onAcademicScopeChange('DEPARTMENT', {deptId:'attDeptSelect', semId:'attSemSelect', subjId:'attSubjSelect', defaultLabel:'All'})">
+                        <option value="">All</option>
+                        <option th:each="d : ${departments}" th:value="${d.id}" th:text="${d.code}" th:selected="${departmentId == d.id}"></option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-semibold">Semester</label>
+                    <select name="semesterId" id="attSemSelect" class="form-select form-select-sm"
+                            onchange="filterSubjectsAndSectionsBySemester(this.value, 'attSubjSelect', null, 'All', 'attDeptSelect')">
+                        <option value="">All</option>
+                        <option th:each="s : ${semesters}" th:value="${s.id}" th:text="${s.course.code + ' • ' + s.name}" th:selected="${semesterId == s.id}"></option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold">Subject</label>
+                    <select name="subjectId" id="attSubjSelect" class="form-select form-select-sm">
+                        <option value="">All</option>
+                        <option th:each="sub : ${subjects}" th:value="${sub.id}" th:text="${'[' + sub.course.code + ' • ' + sub.semester.name + '] ' + sub.code + ' - ' + sub.name}" th:selected="${subjectId == sub.id}"></option>
+                    </select>
+                </div>
+                <div class="col-md-2 d-flex gap-2">
+                    <button type="submit" class="btn btn-sm btn-primary flex-fill">Filter</button>
+                    <a th:href="@{/admin/attendance}" class="btn btn-sm btn-light">Reset</a>
+                </div>
+            </form>
+        </div>
+
+        <div class="cf-card">
+            <div class="cf-card-header">
+                <h2 class="h6 mb-0 fw-bold"><i class="bi bi-bar-chart-line me-2 text-primary"></i>Student-Wise Attendance Percentage</h2>
+                <span class="small text-muted">Click any student to view subject-wise attendance %</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table cf-table mb-0">
+                    <thead>
+                    <tr>
+                        <th>Roll No</th>
+                        <th>Student</th>
+                        <th>Course / Semester</th>
+                        <th>Total Classes</th>
+                        <th>Present</th>
+                        <th>Absent</th>
+                        <th style="min-width: 180px;">Attendance %</th>
+                        <th class="text-end">Details</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(studentSummaries)}">
+                        <td colspan="8" class="cf-empty-state"><i class="bi bi-people"></i>No students match the selected filters.</td>
+                    </tr>
+                    <tr th:each="st : ${studentSummaries}"
+                        style="cursor: pointer;"
+                        th:data-href="@{/admin/attendance/student/{id}(id=${st.studentId})}"
+                        onclick="window.location.href=this.dataset.href">
+                        <td class="fw-bold text-primary" th:text="${st.rollNumber}"></td>
+                        <td>
+                            <div class="fw-semibold" th:text="${st.fullName}"></div>
+                            <small class="text-muted" th:text="${st.registrationNumber}"></small>
+                        </td>
+                        <td>
+                            <span class="badge cf-badge-soft-primary me-1" th:text="${st.courseCode}"></span>
+                            <span class="small text-muted" th:text="${st.semesterName}"></span>
+                        </td>
+                        <td th:text="${st.totalClasses}">0</td>
+                        <td class="text-success fw-semibold" th:text="${st.presentClasses}">0</td>
+                        <td class="text-danger" th:text="${st.absentClasses}">0</td>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="progress flex-fill" style="height: 8px; border-radius: 999px;">
+                                    <div class="progress-bar"
+                                         th:classappend="${st.totalClasses == 0} ? 'bg-secondary' : (${st.belowThreshold} ? 'bg-danger' : 'bg-success')"
+                                         th:style="'width:' + ${st.percentage} + '%'"></div>
+                                </div>
+                                <span class="badge"
+                                      th:classappend="${st.totalClasses == 0} ? 'cf-badge-soft-secondary' : (${st.belowThreshold} ? 'cf-badge-soft-danger' : 'cf-badge-soft-success')"
+                                      th:text="${st.percentage + '%'}">0%</span>
+                            </div>
+                        </td>
+                        <td class="text-end">
+                            <a th:href="@{/admin/attendance/student/{id}(id=${st.studentId})}"
+                               class="btn btn-sm btn-outline-primary"
+                               onclick="event.stopPropagation()">
+                                Subjects <i class="bi bi-chevron-right ms-1"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </th:block>
+</div>
+</body>
+</html>

@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Admin Dashboard')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: layout('College Admin Dashboard', ~{::content})}">
+    <th:block th:fragment="content">
+        <div class="cf-hero-banner d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3">
+            <div>
+                <span class="cf-hero-pill mb-2"><i class="bi bi-stars"></i> College Control Center</span>
+                <h2 class="h3 fw-bold mb-1" th:text="${currentUser != null ? 'Welcome back, ' + currentUser.fullName : 'Welcome to CampusFlow ERP'}">Welcome back</h2>
+                <p class="mb-0 opacity-75 small">Monitor admissions, semester-wise academics, faculty workload, attendance, and exam results from one place.</p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a th:href="@{/admin/students/new}" class="btn btn-sm cf-btn-glass px-3 py-2"><i class="bi bi-person-plus me-1"></i>Register Student</a>
+                <a th:href="@{/admin/teachers/new}" class="btn btn-sm cf-btn-glass px-3 py-2"><i class="bi bi-person-workspace me-1"></i>Register Teacher</a>
+                <a th:href="@{/admin/exams}" class="btn btn-sm cf-btn-glass px-3 py-2"><i class="bi bi-calendar-event me-1"></i>Examinations</a>
+                <a th:href="@{/admin/reports}" class="btn btn-sm cf-btn-glass px-3 py-2"><i class="bi bi-file-earmark-bar-graph me-1"></i>Reports</a>
+            </div>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-sm-6 col-xl-3">
+                <div class="cf-kpi-card d-flex align-items-center justify-content-between">
+                    <div><div class="cf-kpi-label">Total Students</div><div class="cf-kpi-value mt-1" th:text="${stats['totalStudents']}">0</div></div>
+                    <div class="cf-kpi-icon cf-badge-soft-primary"><i class="bi bi-people-fill"></i></div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <div class="cf-kpi-card d-flex align-items-center justify-content-between">
+                    <div><div class="cf-kpi-label">Total Teachers</div><div class="cf-kpi-value mt-1" th:text="${stats['totalTeachers']}">0</div></div>
+                    <div class="cf-kpi-icon cf-badge-soft-success"><i class="bi bi-person-workspace"></i></div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <div class="cf-kpi-card d-flex align-items-center justify-content-between">
+                    <div><div class="cf-kpi-label">Total Employees</div><div class="cf-kpi-value mt-1" th:text="${stats['totalEmployees']}">0</div></div>
+                    <div class="cf-kpi-icon cf-badge-soft-info"><i class="bi bi-person-badge"></i></div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <div class="cf-kpi-card d-flex align-items-center justify-content-between">
+                    <div><div class="cf-kpi-label">Departments</div><div class="cf-kpi-value mt-1" th:text="${stats['totalDepartments']}">0</div></div>
+                    <div class="cf-kpi-icon cf-badge-soft-warning"><i class="bi bi-building"></i></div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <div class="cf-kpi-card d-flex align-items-center justify-content-between">
+                    <div><div class="cf-kpi-label">Courses</div><div class="cf-kpi-value mt-1" th:text="${stats['totalCourses']}">0</div></div>
+                    <div class="cf-kpi-icon cf-badge-soft-primary"><i class="bi bi-journal-bookmark-fill"></i></div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <div class="cf-kpi-card d-flex align-items-center justify-content-between">
+                    <div><div class="cf-kpi-label">Upcoming Exams</div><div class="cf-kpi-value mt-1" th:text="${stats['upcomingExams']}">0</div></div>
+                    <div class="cf-kpi-icon cf-badge-soft-danger"><i class="bi bi-calendar-event"></i></div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <div class="cf-kpi-card d-flex align-items-center justify-content-between">
+                    <div><div class="cf-kpi-label">Pending Results</div><div class="cf-kpi-value mt-1" th:text="${stats['pendingResults']}">0</div></div>
+                    <div class="cf-kpi-icon cf-badge-soft-warning"><i class="bi bi-hourglass-split"></i></div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <div class="cf-kpi-card d-flex align-items-center justify-content-between">
+                    <div><div class="cf-kpi-label">Attendance Rate</div><div class="cf-kpi-value mt-1"><span th:text="${stats['attendanceRate']}">0</span>%</div></div>
+                    <div class="cf-kpi-icon cf-badge-soft-success"><i class="bi bi-check2-square"></i></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Analytics Charts Row -->
+        <div class="row g-3 mb-4">
+            <div class="col-lg-6">
+                <div class="cf-card p-3 h-100">
+                    <h2 class="h6 fw-bold mb-3">Students by Department</h2>
+                    <canvas id="deptChart" height="170"></canvas>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="cf-card p-3 h-100">
+                    <h2 class="h6 fw-bold mb-3">Semester-wise Student Distribution</h2>
+                    <canvas id="semChart" height="170"></canvas>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="cf-card p-3 h-100">
+                    <h2 class="h6 fw-bold mb-3">Attendance Analytics</h2>
+                    <canvas id="attChart" height="200"></canvas>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="cf-card p-3 h-100">
+                    <h2 class="h6 fw-bold mb-3">Examination Performance (Grades)</h2>
+                    <canvas id="gradeChart" height="200"></canvas>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="cf-card p-3 h-100">
+                    <h2 class="h6 fw-bold mb-3">Department Statistics (Courses & Faculty)</h2>
+                    <canvas id="deptStatsChart" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Operational Panels Row -->
+        <div class="row g-3 mb-4">
+            <div class="col-lg-4">
+                <div class="cf-card h-100">
+                    <div class="cf-card-header"><h2 class="h6 mb-0 fw-bold">Pending Admin Tasks</h2></div>
+                    <div class="list-group list-group-flush small">
+                        <a th:href="@{/admin/marks(status='SUBMITTED')}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center py-3">
+                            <span><i class="bi bi-award text-warning me-2"></i>Submitted Marks Awaiting Approval</span>
+                            <span class="badge bg-warning text-dark rounded-pill" th:text="${stats['pendingResults']}">0</span>
+                        </a>
+                        <a th:href="@{/admin/exams}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center py-3">
+                            <span><i class="bi bi-calendar-event text-primary me-2"></i>Upcoming Examinations</span>
+                            <span class="badge bg-primary rounded-pill" th:text="${stats['upcomingExams']}">0</span>
+                        </a>
+                        <a th:href="@{/admin/reports}" class="list-group-item list-group-item-action py-3">
+                            <i class="bi bi-file-earmark-excel text-success me-2"></i>Export Reports (PDF / Excel)
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="cf-card h-100">
+                    <div class="cf-card-header">
+                        <h2 class="h6 mb-0 fw-bold">Upcoming Examinations</h2>
+                        <a th:href="@{/admin/exams}" class="small text-decoration-none">Manage</a>
+                    </div>
+                    <div class="list-group list-group-flush small">
+                        <div th:if="${upcomingExamsList == null or #lists.isEmpty(upcomingExamsList)}" class="p-4 text-center text-muted">No scheduled exams.</div>
+                        <div th:each="ex : ${upcomingExamsList}" class="list-group-item py-2">
+                            <div class="fw-semibold" th:text="${ex.name}"></div>
+                            <div class="text-muted" th:text="${ex.course.code + ' ' + ex.semester.name + ' • ' + ex.startDate}"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="cf-card h-100">
+                    <div class="cf-card-header">
+                        <h2 class="h6 mb-0 fw-bold">Latest Notices</h2>
+                        <a th:href="@{/admin/notices}" class="small text-decoration-none">All Notices</a>
+                    </div>
+                    <div class="list-group list-group-flush small">
+                        <div th:if="${latestNotices == null or #lists.isEmpty(latestNotices)}" class="p-4 text-center text-muted">No active notices.</div>
+                        <div th:each="n : ${latestNotices}" class="list-group-item py-2">
+                            <div class="fw-semibold" th:text="${n.title}"></div>
+                            <span class="badge cf-badge-soft-info" th:text="${n.category}"></span>
+                            <span class="text-muted ms-1" th:text="${n.publishDate}"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="cf-card">
+            <div class="cf-card-header">
+                <h2 class="h6 mb-0 fw-bold"><i class="bi bi-activity me-2 text-primary"></i>Recent System Activity</h2>
+                <a th:href="@{/admin/activity-logs}" class="btn btn-sm btn-light">View All Logs</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table cf-table mb-0">
+                    <thead><tr><th>User</th><th>Module</th><th>Operation</th><th>Action</th><th>Record</th><th>Time</th></tr></thead>
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(recentActivities)}"><td colspan="6" class="cf-empty-state"><i class="bi bi-clock-history"></i>No recent activities logged yet.</td></tr>
+                    <tr th:each="log : ${recentActivities}">
+                        <td class="fw-semibold" th:text="${log.username}">admin</td>
+                        <td th:text="${log.module}">Authentication</td>
+                        <td><span class="badge cf-badge-soft-primary" th:text="${log.operationType}">LOGIN</span></td>
+                        <td th:text="${log.action}">User logged in</td>
+                        <td class="text-muted" th:text="${log.relevantRecord}">-</td>
+                        <td class="text-muted small" th:text="${#temporals.format(log.createdAt, 'dd MMM yyyy HH:mm')}">-</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <script>
+            document.addEventListener('DOMContentLoaded', async () => {
+                if (!window.Chart) return;
+                try {
+                    const res = await fetch('/api/admin/analytics');
+                    const data = await res.json();
+
+                    new Chart(document.getElementById('deptChart'), {
+                        type: 'bar',
+                        data: {
+                            labels: data.studentsByDepartment.labels,
+                            datasets: [{
+                                label: 'Students',
+                                data: data.studentsByDepartment.values,
+                                backgroundColor: ['#2563eb', '#4f46e5', '#0ea5e9', '#10b981', '#f59e0b'],
+                                borderRadius: 8,
+                                maxBarThickness: 42
+                            }]
+                        },
+                        options: {
+                            plugins: { legend: { display: false } },
+                            scales: {
+                                x: { grid: { display: false } },
+                                y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: 'rgba(148,163,184,0.14)' } }
+                            }
+                        }
+                    });
+
+                    new Chart(document.getElementById('semChart'), {
+                        type: 'line',
+                        data: {
+                            labels: data.studentsBySemester.labels,
+                            datasets: [{
+                                label: 'Students',
+                                data: data.studentsBySemester.values,
+                                borderColor: '#0284c7',
+                                backgroundColor: 'rgba(14,165,233,0.16)',
+                                fill: true,
+                                tension: 0.38,
+                                pointRadius: 4,
+                                pointBackgroundColor: '#2563eb'
+                            }]
+                        },
+                        options: {
+                            plugins: { legend: { display: false } },
+                            scales: {
+                                x: { grid: { display: false } },
+                                y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: 'rgba(148,163,184,0.14)' } }
+                            }
+                        }
+                    });
+
+                    new Chart(document.getElementById('attChart'), {
+                        type: 'doughnut',
+                        data: {
+                            labels: data.attendanceStats.labels,
+                            datasets: [{
+                                data: data.attendanceStats.values,
+                                backgroundColor: ['#10b981', '#ef4444'],
+                                borderWidth: 0
+                            }]
+                        },
+                        options: { cutout: '66%', plugins: { legend: { position: 'bottom' } } }
+                    });
+
+                    new Chart(document.getElementById('gradeChart'), {
+                        type: 'bar',
+                        data: {
+                            labels: data.examPerformance.labels,
+                            datasets: [{
+                                label: 'Grades',
+                                data: data.examPerformance.values,
+                                backgroundColor: ['#4f46e5', '#2563eb', '#0ea5e9', '#10b981', '#f59e0b', '#ef4444'],
+                                borderRadius: 8
+                            }]
+                        },
+                        options: {
+                            plugins: { legend: { display: false } },
+                            scales: {
+                                x: { grid: { display: false } },
+                                y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: 'rgba(148,163,184,0.14)' } }
+                            }
+                        }
+                    });
+
+                    new Chart(document.getElementById('deptStatsChart'), {
+                        type: 'bar',
+                        data: {
+                            labels: data.departmentStats.labels,
+                            datasets: [
+                                { label: 'Courses', data: data.departmentStats.courses, backgroundColor: '#2563eb', borderRadius: 6 },
+                                { label: 'Teachers', data: data.departmentStats.teachers, backgroundColor: '#10b981', borderRadius: 6 }
+                            ]
+                        },
+                        options: {
+                            plugins: { legend: { position: 'bottom' } },
+                            scales: {
+                                x: { grid: { display: false } },
+                                y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: 'rgba(148,163,184,0.14)' } }
+                            }
+                        }
+                    });
+                } catch (err) {
+                    console.error('Chart initialization error', err);
+                }
+            });
+        </script>
+    </th:block>
+</div>
+</body>
+</html>

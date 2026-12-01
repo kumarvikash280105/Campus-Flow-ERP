@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My Subjects')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: layout('My Subjects & Semester-Wise Engineering Curriculum', ~{::content})}">
+    <th:block th:fragment="content">
+        <div class="cf-card mb-4">
+            <div class="cf-card-header">
+                <h2 class="h6 mb-0 fw-bold">
+                    <i class="bi bi-check2-circle text-success me-2"></i>
+                    My Current Semester Enrolled Subjects (<span th:text="${student.semester.name}"></span>)
+                </h2>
+                <span class="badge cf-badge-soft-primary" th:text="${student.course.code}"></span>
+            </div>
+            <div class="table-responsive">
+                <table class="table cf-table mb-0">
+                    <thead><tr><th>Subject Code</th><th>Subject Name</th><th>Type</th><th>Credits</th><th>Max Marks</th><th>Academic Year</th></tr></thead>
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(enrollments)}"><td colspan="6" class="cf-empty-state"><i class="bi bi-book"></i>No subjects enrolled yet.</td></tr>
+                    <tr th:each="e : ${enrollments}">
+                        <td class="fw-bold text-primary" th:text="${e.subject.code}"></td>
+                        <td class="fw-semibold" th:text="${e.subject.name}"></td>
+                        <td th:text="${e.subject.subjectType}"></td>
+                        <td th:text="${e.subject.credits}"></td>
+                        <td th:text="${e.subject.totalMaxMarks}"></td>
+                        <td th:text="${e.academicYear}"></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="cf-card">
+            <div class="cf-card-header flex-wrap gap-2">
+                <h2 class="h6 mb-0 fw-bold"><i class="bi bi-mortarboard text-primary me-2"></i>Complete Semester-Wise Engineering Subjects (<span th:text="${student.course.name}"></span>)</h2>
+                <form th:action="@{/student/subjects}" method="get" class="d-flex gap-2 align-items-center">
+                    <select name="semesterId" class="form-select form-select-sm" onchange="this.form.submit()">
+                        <option value="">All Semesters (1 to 8)</option>
+                        <option th:each="sem : ${courseSemesters}" th:value="${sem.id}" th:text="${sem.name}" th:selected="${selectedSemesterId == sem.id}"></option>
+                    </select>
+                    <a th:if="${selectedSemesterId != null}" th:href="@{/student/subjects}" class="btn btn-sm btn-light">All</a>
+                </form>
+            </div>
+            <div class="table-responsive">
+                <table class="table cf-table mb-0">
+                    <thead><tr><th>Semester</th><th>Subject Code</th><th>Subject Name</th><th>Type</th><th>Credits</th><th>Max Marks</th></tr></thead>
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(curriculumSubjects)}"><td colspan="6" class="cf-empty-state"><i class="bi bi-journal-x"></i>No subjects configured for this semester yet.</td></tr>
+                    <tr th:each="s : ${curriculumSubjects}">
+                        <td><span class="badge cf-badge-soft-info" th:text="${s.semester.name}"></span></td>
+                        <td class="fw-bold text-primary" th:text="${s.code}"></td>
+                        <td class="fw-semibold" th:text="${s.name}"></td>
+                        <td th:text="${s.subjectType}"></td>
+                        <td th:text="${s.credits}"></td>
+                        <td th:text="${s.totalMaxMarks}"></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </th:block>
+</div>
+</body>
+</html>

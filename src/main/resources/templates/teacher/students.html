@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Assigned Students')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: layout('My Assigned Students', ~{::content})}">
+    <th:block th:fragment="content">
+        <div class="cf-card mb-3 p-3">
+            <form th:action="@{/teacher/students}" method="get" class="row g-2 align-items-end">
+                <div class="col-md-5"><input type="text" name="keyword" th:value="${keyword}" class="form-control form-control-sm" placeholder="Search name, roll no, reg no..."></div>
+                <div class="col-md-4">
+                    <select name="sectionId" class="form-select form-select-sm">
+                        <option value="">All My Sections</option>
+                        <option th:each="sec : ${allowedSections}" th:value="${sec.id}"
+                                th:text="${sec.semester.course.code + ' ' + sec.semester.name + ' Sec ' + sec.name}"
+                                th:selected="${selectedSectionId == sec.id}"></option>
+                    </select>
+                </div>
+                <div class="col-md-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-sm btn-primary flex-fill">Filter</button>
+                    <a th:href="@{/teacher/students}" class="btn btn-sm btn-light">Reset</a>
+                </div>
+            </form>
+        </div>
+
+        <div class="cf-card">
+            <div class="table-responsive">
+                <table class="table cf-table mb-0">
+                    <thead><tr><th>Roll Number</th><th>Registration No</th><th>Student Name</th><th>Class / Section</th><th>Email</th><th>Phone</th></tr></thead>
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(students)}"><td colspan="6" class="cf-empty-state"><i class="bi bi-people"></i>No students in your assigned sections.</td></tr>
+                    <tr th:each="s : ${students}">
+                        <td class="fw-bold text-primary" th:text="${s.rollNumber}"></td>
+                        <td th:text="${s.registrationNumber}"></td>
+                        <td class="fw-semibold" th:text="${s.user.fullName}"></td>
+                        <td th:text="${s.course.code + ' ' + s.semester.name + ' (Sec ' + s.section.name + ')'}"></td>
+                        <td th:text="${s.user.email}"></td>
+                        <td th:text="${s.phone != null ? s.phone : '-'}"></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </th:block>
+</div>
+</body>
+</html>
