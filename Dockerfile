@@ -20,4 +20,4 @@ EXPOSE 8095
 
 ENV JAVA_OPTS="-XX:+UseContainerSupport -XX:MaxRAMPercentage=75.0 -Djava.security.egd=file:/dev/./urandom"
 
-ENTRYPOINT ["sh", "-c", "exec java $JAVA_OPTS -jar app.jar --server.port=${PORT:-8095}"]
+ENTRYPOINT ["sh", "-c", "if [ -z \"$SPRING_PROFILES_ACTIVE\" ]; then if [ -n \"$PG_HOST\" ] || [ -n \"$DATABASE_URL\" ]; then export SPRING_PROFILES_ACTIVE=postgres; elif [ -z \"$DB_HOST\" ]; then export SPRING_PROFILES_ACTIVE=dev; fi; fi; exec java $JAVA_OPTS -jar app.jar --server.port=${PORT:-8095}"]
