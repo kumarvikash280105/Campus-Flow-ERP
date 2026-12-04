@@ -26,7 +26,7 @@ spring:
       max-request-size: 20MB
 
 server:
-  port: ${SERVER_PORT:8095}
+  port: ${PORT:${SERVER_PORT:8095}}
   servlet:
     session:
       timeout: 30m

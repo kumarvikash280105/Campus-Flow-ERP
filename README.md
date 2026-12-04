@@ -143,6 +143,20 @@ mvn package
 java -jar target/campusflow-erp-1.0.0.jar --spring.profiles.active=dev --server.port=8095
 ```
 
+### Deploy on Render (Docker + PostgreSQL)
+This repository includes a multi-stage `Dockerfile` configured for Java 21, container-aware JVM memory limits, and dynamic `$PORT` binding.
+
+1. Create a **PostgreSQL** instance on Render and note its internal `Hostname`, `Port` (`5432`), `Database`, `Username`, and `Password`.
+2. Create a **Web Service** on Render connected to this repository with **Language / Runtime: `Docker`**.
+3. Configure these Environment Variables in Render:
+   - `SPRING_PROFILES_ACTIVE` = `postgres`
+   - `PG_HOST` = *(Render Postgres Internal Hostname)*
+   - `PG_PORT` = `5432`
+   - `PG_DB` = *(Render Postgres Database)*
+   - `PG_USER` = *(Render Postgres Username)*
+   - `PG_PASSWORD` = *(Render Postgres Password)*
+   *(For a quick zero-DB demo instead, set `SPRING_PROFILES_ACTIVE=dev` — note that free-tier containers use an ephemeral filesystem.)*
+
 ---
 
 ## Default Demo Credentials (`app.seed.enabled=true`)
